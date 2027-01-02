@@ -3,7 +3,7 @@
 Live (primary): https://mafrench-online.pages.dev/
 
 ## Current real totals (Stage 458)
-Pré-A1 10 units/30 lessons · A1–C2 72 units · 10,941 unique entries by base form (C1 deep vocab 3,551 entries, C2 2,108; 27 compound filler entries replaced in Stage 453/454 with single real headwords with meaning/IPA/example/female audio) · library 480 texts · conversation 54 situations/216 turns · French Café 534 videos incl. 103 long podcasts + 179 Arabic-mode / 14 English-mode ordered course lessons · Egyptian curricula 62 units/12 grades (original wording) · grammar 119 rules · conjugation 30 verbs × 11 tenses/moods = 1,887 forms · ~2,542 files (Cloudflare cap 20,000). All site audio is female Piper siwis (synthetic). Not present (removed at owner's order): SRS/smart review, games, personal tutor, dictionary/search, graduates, Pré-A1 free production / one-minute speaking.
+Pré-A1 10 units/30 lessons · A1–C1 60 units (C2 material outside levels only) · 10,941 unique entries by base form (C1 deep vocab 3,551 entries, C2 2,108; 27 compound filler entries replaced in Stage 453/454 with single real headwords with meaning/IPA/example/female audio) · library 480 texts · conversation 84 situations/336 turns · French Café 534 videos incl. 103 long podcasts + 179 Arabic-mode / 14 English-mode ordered course lessons · Egyptian curricula 62 units/12 grades (original wording) · grammar 119 rules · conjugation 61 verbs × 11 tenses/moods = 3,840 forms · ~2,600 files (Cloudflare cap 20,000). All site audio is female Piper siwis (synthetic). Not present (removed at owner's order): SRS/smart review, games, personal tutor, dictionary/search, graduates, Pré-A1 free production / one-minute speaking.
 
 ---
 

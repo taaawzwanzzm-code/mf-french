@@ -3,14 +3,15 @@
 Owner condition: do it correctly and verify afterwards, or do not do it.
 Enforcement must never be flipped before real-student tokens are proven.
 
-## Status in Build 456
+## Status in Build 513
 
 - Client wiring is in `js/auth.js`: App Check initializes before Auth /
   Firestore use with `ReCaptchaEnterpriseProvider`.
 - Registered in Firebase with reCAPTCHA Fraud Defense; the public site
-  key is in `js/auth-config.js`. Monitor only: Firestore and
-  Authentication are Unenforced, so a token failure cannot block
-  sign-in or progress saving.
+  key is in `js/auth-config.js`. Authentication enforcement is ON
+  (13/13 verified, checked 2027-01-02). Firestore stays monitoring-only
+  until old-client unverified requests leave the measurement window;
+  enforcing it now could reject a legitimate student's progress save.
 - CSP already allows the reCAPTCHA and App Check hosts.
 - Rate limiting is in `firestore.rules` (server-timestamp stamps):
   progress write 1 per 5s per account (client retries after 6s),
