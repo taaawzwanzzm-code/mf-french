@@ -679,7 +679,7 @@ let muted=store.get('muted',false)===true;
    audio map ≈1.9MB) loads after first paint / on demand, not upfront.
    The service worker still precaches it in the background for offline. */
 const MF_LAZY={en2:'data/en2.js',audio:'data/audio-map.js',audioCommon:'data/audio-map-common.js',audioA1:'data/audio-map-a1.js',audioA2:'data/audio-map-a2.js',audioB1:'data/audio-map-b1.js',audioB2:'data/audio-map-b2.js',audioC1:'data/audio-map-c1.js',audioC2:'data/audio-map-c2.js',extra:'data/extra.js',culture:'data/culture.js',rc:'data/reading-comp.js',
- libA:'data/library-a.js',libX:'data/library-extra.js',slang:'data/slang.js',libB:'data/library-b.js',libC:'data/library-c.js',lib31a:'data/library31-a.js',lib31b:'data/library31-b.js',lib51:'data/library51.js',lib73:'data/library73.js',practice:'data/practice31.js',foundA:'data/found35-a.js',foundB:'data/found35-b.js',foundC:'data/found35-c.js',deepA1:'data/deep-a1.js',deepA2:'data/deep-a2.js',deepB1:'data/deep-b1.js',deepB2:'data/deep-b2.js',deepC1:'data/deep-c1.js',deepC2:'data/deep-c2.js',freedict:'data/free-dict.js',gram75:'data/gram75.js',exam78:'data/exam78.js',tasks84:'data/tasks84.js',hours110:'data/hours110.js',lib110:'data/library110.js',curricula:'data/curricula114.js',conv209:'data/conv209.js',lib403:'data/library403.js',lib405:'data/library405.js',lib418:'data/library418.js',conv418:'data/conv418.js',curr418:'data/curricula418.js',lib419:'data/library419.js',conv419:'data/conv419.js',conv510:'data/conv510.js',curr419:'data/curricula419.js',curr444:'data/curricula444.js',curr448:'data/curricula448.js',curr450:'data/curricula450.js',curr451:'data/curricula451.js',rc448:'data/rc448.js',prod448:'data/prod448.js',docs450:'data/docs450.js',level450:'data/level450.js',level451:'data/level451.js',en448:'data/en448.js',en449:'data/en449.js',en450:'data/en450.js',en451fix:'data/en451fix.js',en451:'data/en451.js',en453:'data/en453.js',prea1:'data/prea1.js',cafe:'data/cafe.js',cafeCourses:'data/cafe-courses.js'};
+ libA:'data/library-a.js',libX:'data/library-extra.js',slang:'data/slang.js',libB:'data/library-b.js',libC:'data/library-c.js',lib31a:'data/library31-a.js',lib31b:'data/library31-b.js',lib51:'data/library51.js',lib73:'data/library73.js',practice:'data/practice31.js',foundA:'data/found35-a.js',foundB:'data/found35-b.js',foundC:'data/found35-c.js',deepA1:'data/deep-a1.js',deepA2:'data/deep-a2.js',deepB1:'data/deep-b1.js',deepB2:'data/deep-b2.js',deepC1:'data/deep-c1.js',deepC2:'data/deep-c2.js',freedict:'data/free-dict.js',gram75:'data/gram75.js',exam78:'data/exam78.js',tasks84:'data/tasks84.js',hours110:'data/hours110.js',lib110:'data/library110.js',curricula:'data/curricula114.js',conv209:'data/conv209.js',lib403:'data/library403.js',lib405:'data/library405.js',lib418:'data/library418.js',conv418:'data/conv418.js',curr418:'data/curricula418.js',lib419:'data/library419.js',conv419:'data/conv419.js',conv510:'data/conv510.js',conv511:'data/conv511.js',curr419:'data/curricula419.js',curr444:'data/curricula444.js',curr448:'data/curricula448.js',curr450:'data/curricula450.js',curr451:'data/curricula451.js',rc448:'data/rc448.js',prod448:'data/prod448.js',docs450:'data/docs450.js',level450:'data/level450.js',level451:'data/level451.js',en448:'data/en448.js',en449:'data/en449.js',en450:'data/en450.js',en451fix:'data/en451fix.js',en451:'data/en451.js',en453:'data/en453.js',prea1:'data/prea1.js',cafe:'data/cafe.js',cafeCourses:'data/cafe-courses.js'};
 const _lazyDone={},_lazyLoaded={};
 /* Stage 53 load safeguards: every dynamic script gets a 20s timeout and
    one retry; failure resolves false (never hangs, never loops) and the
@@ -775,7 +775,7 @@ function warmTools(lvArg){
  const gap=()=>new Promise(r=>setTimeout(r,140));
  _toolsWarm[lv]=(async()=>{
   await warmPronunciation(lv);
-  await Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('conv510'),loadLazy('prod448'),loadLazy('level451')]);await loadLazy('conv209');await gap();
+  await Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('conv510'),loadLazy('conv511'),loadLazy('prod448'),loadLazy('level451')]);await loadLazy('conv209');await gap();
   return true})().catch(()=>false); /* Stage420: deep/rc/exam78 (~0.4-1.7MB parse) dropped from warming — routes load them on entry; warming them on the homepage made phones heavy */
  return _toolsWarm[lv]}
 function scheduleToolsWarm(){
@@ -1299,7 +1299,7 @@ const _warmFromEvent=e=>{try{
   warmPronunciation(m?m[1]:undefined)}
  const convLink=e.target.closest&&e.target.closest('a[href^="#/conversation"]');
  if(convLink&&!window.MF209)Promise.all([loadLazy('conv418'),loadLazy('conv419'),
-  loadLazy('conv510'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).catch(()=>{});
+  loadLazy('conv510'),loadLazy('conv511'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).catch(()=>{});
  const b=e.target.closest&&e.target.closest('[data-speak],[data-seq],[data-exaudio]');
  if(!b)return;primeSpriteCtx();
  if(b.dataset.exaudio){const r=_exReg.get(+b.dataset.exaudio)||{};warmSpeak(r.t,r.a)}
@@ -1870,7 +1870,7 @@ function viewConversation(id){
   <p class="muted">اختار موقف، اسمع الطرف التاني، ورد باختيار الرد الطبيعي أو اكتبه بنفسك. تدريب موجّه خطوة بخطوة، مش محادثة حرة، والرد المكتوب بيتراجع بمعناه الأساسي.</p>
   ${['A1','A2','B1','B2','C1','C2'].map(lv=>{const items=CONV_SHELL.filter(s=>s[1]===lv);if(!items.length)return'';
   return `<section class="conv-level" aria-label="مستوى ${lv}"><h3 class="conv-level-title"><span>مستوى ${lv}</span></h3><div class="tools bento-grid conv-grid">${items.map(s=>`<a class="tool conv-card" href="#/conversation/${s[0]}"><h4>${s[2]}</h4><p>${s[3]}</p><span class="text-link">ابدأ ←</span></a>`).join('')}</div></section>`}).join('')}`;
- Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('conv510'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).then(ok=>{if(!location.hash.startsWith('#/conversation'))return;
+ Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('conv510'),loadLazy('conv511'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).then(ok=>{if(!location.hash.startsWith('#/conversation'))return;
   if(ok&&window.MF209){MF209.viewConversation(id);const h=main.querySelector('h2.title');if(h&&!main.querySelector('h1')){const n=document.createElement('h1');n.className=h.className;n.innerHTML=h.innerHTML;h.replaceWith(n);main.querySelectorAll('.tool h3').forEach(c=>{const m=document.createElement('h2');m.innerHTML=c.innerHTML;c.replaceWith(m)})}}else main.innerHTML=LOAD_FAIL})}
 /* Stage 84: production challenge (216 tasks) logic lives in lazy
    data/tasks84.js (MF84F), like exam78, to keep app.min in budget. */
@@ -3924,7 +3924,65 @@ naître:{ar:'يتولد',present:['je nais','tu nais','il naît','nous naissons'
  futur:['je naîtrai','tu naîtras','il naîtra','nous naîtrons','vous naîtrez','ils naîtront'],imp:'naiss',subj:['naiss','naiss']},
 sentir:{ar:'يحس / يشم',present:['je sens','tu sens','il sent','nous sentons','vous sentez','ils sentent'],
  passe:['j’ai senti','tu as senti','il a senti','nous avons senti','vous avez senti','ils ont senti'],
- futur:['je sentirai','tu sentiras','il sentira','nous sentirons','vous sentirez','ils sentiront'],imp:'sent',subj:['sent','sent']}};
+ futur:['je sentirai','tu sentiras','il sentira','nous sentirons','vous sentirez','ils sentiront'],imp:'sent',subj:['sent','sent']},
+/* Build511: eighteen more essential verbs (60 total) */
+manger:{ar:'ياكل',present:['je mange','tu manges','il mange','nous mangeons','vous mangez','ils mangent'],
+ passe:['j’ai mangé','tu as mangé','il a mangé','nous avons mangé','vous avez mangé','ils ont mangé'],
+ futur:['je mangerai','tu mangeras','il mangera','nous mangerons','vous mangerez','ils mangeront'],imp:'mange',subj:['mange','mang']},
+commencer:{ar:'يبدأ',present:['je commence','tu commences','il commence','nous commençons','vous commencez','ils commencent'],
+ passe:['j’ai commencé','tu as commencé','il a commencé','nous avons commencé','vous avez commencé','ils ont commencé'],
+ futur:['je commencerai','tu commenceras','il commencera','nous commencerons','vous commencerez','ils commenceront'],imp:'commence',subj:['commence','commenc']},
+préférer:{ar:'يفضّل',present:['je préfère','tu préfères','il préfère','nous préférons','vous préférez','ils préfèrent'],
+ passe:['j’ai préféré','tu as préféré','il a préféré','nous avons préféré','vous avez préféré','ils ont préféré'],
+ futur:['je préférerai','tu préféreras','il préférera','nous préférerons','vous préférerez','ils préféreront'],imp:'préfér',subj:['préfère','préfér']},
+étudier:{ar:'يذاكر / يدرس',present:['j’étudie','tu étudies','il étudie','nous étudions','vous étudiez','ils étudient'],
+ passe:['j’ai étudié','tu as étudié','il a étudié','nous avons étudié','vous avez étudié','ils ont étudié'],
+ futur:['j’étudierai','tu étudieras','il étudiera','nous étudierons','vous étudierez','ils étudieront'],imp:'étudi',subj:['étudi','étudi']},
+regarder:{ar:'يبص / يتفرج',present:['je regarde','tu regardes','il regarde','nous regardons','vous regardez','ils regardent'],
+ passe:['j’ai regardé','tu as regardé','il a regardé','nous avons regardé','vous avez regardé','ils ont regardé'],
+ futur:['je regarderai','tu regarderas','il regardera','nous regarderons','vous regarderez','ils regarderont'],imp:'regard',subj:['regard','regard']},
+écouter:{ar:'يسمع',present:['j’écoute','tu écoutes','il écoute','nous écoutons','vous écoutez','ils écoutent'],
+ passe:['j’ai écouté','tu as écouté','il a écouté','nous avons écouté','vous avez écouté','ils ont écouté'],
+ futur:['j’écouterai','tu écouteras','il écoutera','nous écouterons','vous écouterez','ils écouteront'],imp:'écout',subj:['écout','écout']},
+chercher:{ar:'يدوّر على',present:['je cherche','tu cherches','il cherche','nous cherchons','vous cherchez','ils cherchent'],
+ passe:['j’ai cherché','tu as cherché','il a cherché','nous avons cherché','vous avez cherché','ils ont cherché'],
+ futur:['je chercherai','tu chercheras','il cherchera','nous chercherons','vous chercherez','ils chercheront'],imp:'cherch',subj:['cherch','cherch']},
+demander:{ar:'يطلب / يسأل',present:['je demande','tu demandes','il demande','nous demandons','vous demandez','ils demandent'],
+ passe:['j’ai demandé','tu as demandé','il a demandé','nous avons demandé','vous avez demandé','ils ont demandé'],
+ futur:['je demanderai','tu demanderas','il demandera','nous demanderons','vous demanderez','ils demanderont'],imp:'demand',subj:['demand','demand']},
+trouver:{ar:'يلاقي',present:['je trouve','tu trouves','il trouve','nous trouvons','vous trouvez','ils trouvent'],
+ passe:['j’ai trouvé','tu as trouvé','il a trouvé','nous avons trouvé','vous avez trouvé','ils ont trouvé'],
+ futur:['je trouverai','tu trouveras','il trouvera','nous trouverons','vous trouverez','ils trouveront'],imp:'trouv',subj:['trouv','trouv']},
+passer:{ar:'يعدّي / يمر',present:['je passe','tu passes','il passe','nous passons','vous passez','ils passent'],
+ passe:['je suis passé','tu es passé','il est passé','nous sommes passés','vous êtes passés','ils sont passés'],
+ futur:['je passerai','tu passeras','il passera','nous passerons','vous passerez','ils passeront'],imp:'pass',subj:['pass','pass']},
+rester:{ar:'يفضل / يقعد',present:['je reste','tu restes','il reste','nous restons','vous restez','ils restent'],
+ passe:['je suis resté','tu es resté','il est resté','nous sommes restés','vous êtes restés','ils sont restés'],
+ futur:['je resterai','tu resteras','il restera','nous resterons','vous resterez','ils resteront'],imp:'rest',subj:['rest','rest']},
+tomber:{ar:'يقع',present:['je tombe','tu tombes','il tombe','nous tombons','vous tombez','ils tombent'],
+ passe:['je suis tombé','tu es tombé','il est tombé','nous sommes tombés','vous êtes tombés','ils sont tombés'],
+ futur:['je tomberai','tu tomberas','il tombera','nous tomberons','vous tomberez','ils tomberont'],imp:'tomb',subj:['tomb','tomb']},
+monter:{ar:'يطلع',present:['je monte','tu montes','il monte','nous montons','vous montez','ils montent'],
+ passe:['je suis monté','tu es monté','il est monté','nous sommes montés','vous êtes montés','ils sont montés'],
+ futur:['je monterai','tu monteras','il montera','nous monterons','vous monterez','ils monteront'],imp:'mont',subj:['mont','mont']},
+descendre:{ar:'ينزل',present:['je descends','tu descends','il descend','nous descendons','vous descendez','ils descendent'],
+ passe:['je suis descendu','tu es descendu','il est descendu','nous sommes descendus','vous êtes descendus','ils sont descendus'],
+ futur:['je descendrai','tu descendras','il descendra','nous descendrons','vous descendrez','ils descendront'],imp:'descend',subj:['descend','descend']},
+devenir:{ar:'يبقى / يصبح',present:['je deviens','tu deviens','il devient','nous devenons','vous devenez','ils deviennent'],
+ passe:['je suis devenu','tu es devenu','il est devenu','nous sommes devenus','vous êtes devenus','ils sont devenus'],
+ futur:['je deviendrai','tu deviendras','il deviendra','nous deviendrons','vous deviendrez','ils deviendront'],imp:'deven',subj:['devienn','deven']},
+revenir:{ar:'يرجع',present:['je reviens','tu reviens','il revient','nous revenons','vous revenez','ils reviennent'],
+ passe:['je suis revenu','tu es revenu','il est revenu','nous sommes revenus','vous êtes revenus','ils sont revenus'],
+ futur:['je reviendrai','tu reviendras','il reviendra','nous reviendrons','vous reviendrez','ils reviendront'],imp:'reven',subj:['revienn','reven']},
+apprendre:{ar:'يتعلم',present:['j’apprends','tu apprends','il apprend','nous apprenons','vous apprenez','ils apprennent'],
+ passe:['j’ai appris','tu as appris','il a appris','nous avons appris','vous avez appris','ils ont appris'],
+ futur:['j’apprendrai','tu apprendras','il apprendra','nous apprendrons','vous apprendrez','ils apprendront'],imp:'appren',subj:['apprenn','appren']},
+comprendre:{ar:'يفهم',present:['je comprends','tu comprends','il comprend','nous comprenons','vous comprenez','ils comprennent'],
+ passe:['j’ai compris','tu as compris','il a compris','nous avons compris','vous avez compris','ils ont compris'],
+ futur:['je comprendrai','tu comprendras','il comprendra','nous comprendrons','vous comprendrez','ils comprendront'],imp:'compren',subj:['comprenn','compren']},
+permettre:{ar:'يسمح',present:['je permets','tu permets','il permet','nous permettons','vous permettez','ils permettent'],
+ passe:['j’ai permis','tu as permis','il a permis','nous avons permis','vous avez permis','ils ont permis'],
+ futur:['je permettrai','tu permettras','il permettra','nous permettrons','vous permettrez','ils permettront'],imp:'permett',subj:['permett','permett']}};
 /* Stage 81 irregular highlights: what makes each verb special, in Arabic. */
 const VERB_NOTES={
 être:'شاذ بالكامل: suis/es/est/sommes/êtes/sont، والماضي الناقص j’étais، والمنصوب que je sois، والأمر sois !',
@@ -3968,7 +4026,26 @@ offrir:'بيتصرف زي -er في المضارع (j’offre) زي ouvrir، وا
 rire:'je ris / nous rions، واسم المفعول ri القصير.',
 conduire:'je conduis / nous conduisons، واسم المفعول conduit.',
 naître:'je nais / nous naissons، وعلامة ^ في il naît، وبياخد être (je suis né).',
-sentir:'je sens / nous sentons: حرف t بيختفي في المفرد، واسم المفعول senti.'};
+sentir:'je sens / nous sentons: حرف t بيختفي في المفرد، واسم المفعول senti.',
+manger:'nous mangeons بـ e زيادة عشان g تفضل ناعمة، واسم المفعول mangé.',
+commencer:'nous commençons بـ ç، واسم المفعول commencé.',
+préférer:'الـ é بتقلب è في المفرد: je préfère / nous préférons.',
+étudier:'منتظم من مجموعة -er، وnous étudions بـ i قبل ons.',
+regarder:'منتظم من مجموعة -er زي parler.',
+écouter:'منتظم من مجموعة -er، وبياخد مفعول مباشر: écouter la radio.',
+chercher:'منتظم من مجموعة -er: chercher quelque chose من غير حرف جر.',
+demander:'demander quelque chose à quelqu’un: تطلب حاجة من حد.',
+trouver:'منتظم من مجموعة -er، وtrouver que = يرى إن.',
+passer:'بياخد être لما معناه يعدّي/يمر: je suis passé، وavoir لما يعدّي وقت أو امتحان.',
+rester:'بياخد être: je suis resté، واسم المفعول بيتفق مع الفاعل.',
+tomber:'بياخد être: je suis tombé، وtomber malade = يعيى.',
+monter:'بياخد être لما يطلع بنفسه: je suis monté، وavoir لما يطلّع حاجة.',
+descendre:'منتظم من مجموعة -re، وبياخد être لما ينزل بنفسه: je suis descendu.',
+devenir:'زي venir: je deviens / nous devenons، وبياخد être (je suis devenu).',
+revenir:'زي venir: je reviens / nous revenons، وبياخد être (je suis revenu).',
+apprendre:'زي prendre: j’apprends / nous apprenons / ils apprennent، واسم المفعول appris.',
+comprendre:'زي prendre، واسم المفعول compris.',
+permettre:'زي mettre: je permets / il permet بـ t واحدة، واسم المفعول permis.'};
 const PRON6=['je','tu','il','nous','vous','ils'];
 const withPron=(stem,end,i)=>{const w=stem+end;
  return i===0&&/^[aeiouyàâéèêëîïôöùûü]/i.test(w)?'j’'+w:PRON6[i]+' '+w};
@@ -4960,6 +5037,31 @@ function pronScore(target,said){
  let wrongNum=false;
  for(const x of sNums){if(tBag.get(x))tBag.set(x,tBag.get(x)-1);else wrongNum=true}
  if(wrongNum){pct=Math.min(pct,55);if(!meaning)meaning='number'}
+ /* Build511: an antonym or a swapped subject pronoun reverses the
+    meaning as surely as a dropped negation (gauche heard droite,
+    avant heard apres, je heard tu) yet word credit alone scored it
+    75-90%. Cap it and say why. Homophone-safe pairs only: canon
+    forms differ, and the target word must be absent from speech. */
+ const ANT={gauche:'droite',droite:'gauche',avant:'apres',apres:'avant',
+  toujours:'jamais',plus:'moins',moins:'plus',ouvrir:'fermer',
+  fermer:'ouvrir',monter:'descendre',descendre:'monter',
+  entrer:'sortir',sortir:'entrer',arriver:'partir',partir:'arriver',
+  grand:'petit',petit:'grand',chaud:'froid',froid:'chaud',
+  matin:'soir',soir:'matin',hier:'demain',demain:'hier',
+  commencer:'finir',finir:'commencer',aimer:'detester',
+  detester:'aimer',vrai:'faux',faux:'vrai',premier:'dernier',
+  dernier:'premier',dedans:'dehors',dehors:'dedans',
+  dessus:'dessous',dessous:'dessus',vite:'lentement',
+  lentement:'vite',souvent:'rarement',rarement:'souvent'};
+ const tCan=canonSet(T),sCan=canonSet(S);
+ if(tCan.some((w,i)=>ANT[w]&&sCan.includes(ANT[w])&&!sCan.includes(w))){
+  pct=Math.min(pct,45);if(!meaning)meaning='antonym'}
+ const PRONW=['je','tu','il','elle','nous','vous','ils','elles'];
+ const tPron=T.filter(w=>PRONW.includes(w)),sPron=S.filter(w=>PRONW.includes(w));
+ if(tPron.length&&sPron.length&&tPron[0]!==sPron[0]
+  &&!(tPron[0]==='il'&&sPron[0]==='elle')&&!(tPron[0]==='elle'&&sPron[0]==='il')
+  &&!(tPron[0]==='ils'&&sPron[0]==='elles')&&!(tPron[0]==='elles'&&sPron[0]==='ils')){
+  pct=Math.min(pct,65);if(!meaning)meaning='person'}
  /* Stage461: a fully reversed sentence kept most word credit
     through soft function words (Pré-A1 reversed scored 70%+).
     Mostly the same words but not in order is not the sentence;
@@ -5021,7 +5123,7 @@ function pronResultHTML(sc,said,conf){
   <p class="muted">قرّب من الميكروفون، واتكلم بصوت واضح في مكان هادي، وحاول تاني. دي مش درجة نطقك.</p>
   </div></div>`;
  const{pct,words,missed,extra,meaning}=sc;
- const meaningNote=meaning==='order'?'الكلمات اتقالت بترتيب معكوس، فالجملة مش مفهومة — قولها بنفس ترتيبها.':meaning==='negation'?'النفي اتعكس أو اختفى، فالمعنى اتقلب — ركّز على كلمة النفي (pas / jamais) وقولها بوضوح.':meaning==='number'?'الرقم اتسمع رقم تاني، فالمعنى اتغير — ركّز على نطق الرقم نفسه.':'';
+ const meaningNote=meaning==='order'?'الكلمات اتقالت بترتيب معكوس، فالجملة مش مفهومة — قولها بنفس ترتيبها.':meaning==='negation'?'النفي اتعكس أو اختفى، فالمعنى اتقلب — ركّز على كلمة النفي (pas / jamais) وقولها بوضوح.':meaning==='number'?'الرقم اتسمع رقم تاني، فالمعنى اتغير — ركّز على نطق الرقم نفسه.':meaning==='antonym'?'كلمة اتسمعت عكسها، فالمعنى اتقلب — ركّز على الكلمة دي وقولها بوضوح.':meaning==='person'?'الضمير اتسمع ضمير تاني، فالمعنى اتغير — ركّز على أول الجملة.':'';
  const confNote=pronLowConf(conf)?' (سمعتك بصعوبة قوي، فالنتيجة دي مش هتتحسب — قرّب من الميكروفون وحاول تاني)':conf&&conf<0.5?' (سمعتك بصعوبة، قرّب من الميكروفون عشان النتيجة تبقى أدق)':'';
  const grade=pct>=90?'نطق ممتاز، واضح جدًا!':pct>=85?'نطق كويس قوي، قربت من الإتقان':pct>=70?'كويس، بس في كلمة محتاجة ضبط':pct>=55?'مفهوم، بس في كلمات محتاجة تدريب':pct>=35?'لسه صعب يتفهم — اسمع ببطء وكرر كلمة كلمة':'اسمع الجملة ببطء الأول وكررها حتة حتة';
  return `<div class="pron-result">

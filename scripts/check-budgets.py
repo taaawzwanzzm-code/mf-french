@@ -140,7 +140,7 @@ KB = 1024
 CAPS = {  # path: max bytes
     "index.html": 45 * KB,
     "css/style.min.css": 144 * KB,  # stage490: +3KB ready-pattern header + clear welcome lines
-    "js/app.min.js": 510 * KB,  # stage370 animated Paris preview; stage369 strict-audit fixes: explicit Pre-A1 numeric values/dedupe/heard-text guard, typed-answer invalidation, placement timer between levels, CEFR/DELF wording (+4KB over 504); stage366 stronger game motion
+    "js/app.min.js": 515 * KB,  # build511: +5KB for 19 more conjugation verbs (61 total) + pronunciation antonym/person meaning caps;  # stage370 animated Paris preview; stage369 strict-audit fixes: explicit Pre-A1 numeric values/dedupe/heard-text guard, typed-answer invalidation, placement timer between levels, CEFR/DELF wording (+4KB over 504); stage366 stronger game motion
     "js/auth.min.js": 33 * KB,  # round-27: 30.5 KB after chat/verify/sync audit fixes; cap was already exceeded at build 245 (30.2 KB). Lazy-loaded, not precached.
     "data/meta.js": 25 * KB,
     "sw.js": 8 * KB,
@@ -151,7 +151,7 @@ CORE = ["index.html", "css/style.min.css", "js/app.min.js",
         "data/meta.js", "assets/logo-mf-book-xs.png",
         "assets/photos/welcome-eiffel-mobile500.webp",
         "app-manifest.webmanifest"]
-CORE_CAP = 738 * KB  # build510: +8KB precache for 12 more conjugation verbs (42 total) + scroll restoration; gzip growth ~2KB; stage374 story-cover card CSS (+2KB precache); stage370 preview above; stage369 app.min growth above (+4KB); stage367 exam-mode submit UI (+1KB); stage366 game motion growth above
+CORE_CAP = 748 * KB  # build511: +10KB precache for the same conjugation/pronunciation growth; build510: +8KB precache for 12 more conjugation verbs (42 total) + scroll restoration; gzip growth ~2KB; stage374 story-cover card CSS (+2KB precache); stage370 preview above; stage369 app.min growth above (+4KB); stage367 exam-mode submit UI (+1KB); stage366 game motion growth above
 # No single on-demand data file may exceed this, except the two named
 # lazy giants below (both load on demand only, never on first paint).
 DATA_CAP = 1900 * KB
