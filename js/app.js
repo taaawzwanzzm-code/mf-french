@@ -1,5 +1,5 @@
 'use strict';
-const MF_BUILD=508;
+const MF_BUILD=509;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 {const b=$('#buildNumber');if(b)b.textContent='رقم النسخة: Build '+MF_BUILD}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1860,7 +1860,8 @@ function viewConversation(id){
   ?`<h2 class="title">${icon('message','section-icon')} ${sc[2]} — ${sc[1]}</h2><p class="muted">الهدف: ${sc[3]}</p><div class="card"><p class="muted">اختار موقف واسمع الطرف التاني، وبعدين رد باختيار الرد الطبيعي أو اكتب ردك بنفسك.</p></div>`
   :`<h2 class="title tool-page-title conv-title">${icon('message','section-icon')} تدريب المحادثة</h2>
   <p class="muted">اختار موقف، اسمع الطرف التاني، ورد باختيار الرد الطبيعي أو اكتبه بنفسك. تدريب موجّه خطوة بخطوة، مش محادثة حرة، والرد المكتوب بيتراجع بمعناه الأساسي.</p>
-  <div class="tools bento-grid conv-grid">${CONV_SHELL.map(s=>`<a class="tool conv-card" href="#/conversation/${s[0]}"><h3>${s[2]} — ${s[1]}</h3><p>${s[3]}</p><span class="text-link">ابدأ ←</span></a>`).join('')}</div>`;
+  ${['A1','A2','B1','B2','C1','C2'].map(lv=>{const items=CONV_SHELL.filter(s=>s[1]===lv);if(!items.length)return'';
+  return `<section class="conv-level" aria-label="مستوى ${lv}"><h3 class="conv-level-title"><span>مستوى ${lv}</span></h3><div class="tools bento-grid conv-grid">${items.map(s=>`<a class="tool conv-card" href="#/conversation/${s[0]}"><h4>${s[2]}</h4><p>${s[3]}</p><span class="text-link">ابدأ ←</span></a>`).join('')}</div></section>`}).join('')}`;
  Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).then(ok=>{if(!location.hash.startsWith('#/conversation'))return;
   if(ok&&window.MF209){MF209.viewConversation(id);const h=main.querySelector('h2.title');if(h&&!main.querySelector('h1')){const n=document.createElement('h1');n.className=h.className;n.innerHTML=h.innerHTML;h.replaceWith(n);main.querySelectorAll('.tool h3').forEach(c=>{const m=document.createElement('h2');m.innerHTML=c.innerHTML;c.replaceWith(m)})}}else main.innerHTML=LOAD_FAIL})}
 /* Stage 84: production challenge (216 tasks) logic lives in lazy
@@ -4103,7 +4104,8 @@ function viewConjugation(){const verbs=Object.keys(VERBS);let tense='present';
  <label>الفعل <select id="verbSel" aria-label="اختر الفعل">${verbs.map(v=>`<option value="${v}">${v} — ${VERB_BASE[v].ar}</option>`).join('')}</select></label>
  <p id="verbNote" style="margin:.6rem 0 0"></p>
  <div class="verb-switch" role="group" aria-label="اختر الزمن">
- ${Object.entries(TENSES).map(([k,t])=>`<button type="button" data-tense="${k}" aria-pressed="${k==='present'}"><span class="conj-tense-ar">${t[0]}</span><span class="conj-tense-fr fr" lang="fr">${t[1]}</span><span class="pill">${t[2]}</span></button>`).join('')}
+ ${['A1','A2','B1','B2','C1','C2'].map(lv=>{const items=Object.entries(TENSES).filter(([,t])=>t[2]===lv);if(!items.length)return'';
+ return `<section class="conj-level" aria-label="مستوى ${lv}"><h4 class="conj-level-title">مستوى ${lv}</h4><div class="conj-level-btns">${items.map(([k,t])=>`<button type="button" data-tense="${k}" aria-pressed="${k==='present'}"><span class="conj-tense-ar">${t[0]}</span><span class="conj-tense-fr fr" lang="fr">${t[1]}</span></button>`).join('')}</div></section>`}).join('')}
  </div>
  <p class="muted" id="tenseNote"></p>
  <div class="table-wrap" id="conjTable"></div>

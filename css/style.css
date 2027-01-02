@@ -2535,7 +2535,6 @@ main .block>.title.big-title::after{background:linear-gradient(90deg,#1c4da1 62%
 .btn,.btn.btn-next{background:#173a8f;border:1px solid #173a8f;box-shadow:none;border-radius:8px}
 .btn:hover{box-shadow:none;background:#12306e}
 .btn.ghost,.btn.btn-prev,.conv-opt,.opt{background:var(--surface);border:1px solid var(--line);box-shadow:none;color:var(--ink);border-radius:8px}
-[data-theme=dark] .btn.ghost,[data-theme=dark] .btn.btn-prev,[data-theme=dark] .conv-opt,[data-theme=dark] .opt{background:var(--surface);border-color:var(--line);box-shadow:none}
 .conv-opt:hover,.opt:hover{border-color:#173a8f;box-shadow:none}
 .audio-ctl{border:0;box-shadow:none;background:none;border-radius:0;padding:0}
 .audio-ctl .ac-btn{border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:none;font-weight:700}
@@ -2583,9 +2582,7 @@ main .block>.title.big-title::after{background:linear-gradient(90deg,#1c4da1 62%
 .tool-feature .tool-visual{display:none}
 .tool-feature .tool-top{margin-bottom:.35rem}
 .tool-feature .tool-icon{color:#173a8f;width:36px;height:36px}
-[data-theme=dark] .tool-feature .tool-icon{color:#9db9ec}
 .tool-feature .tool-cta{margin-top:auto;color:#173a8f;font-weight:700}
-[data-theme=dark] .tool-feature .tool-cta{color:#9db9ec}
 .tool-feature .tool-cta-arrow{color:inherit}
 @media(max-width:640px){.tool-feature{min-height:0;padding:.95rem}.tool-feature h3{font-size:1.08rem}}
 
@@ -2599,10 +2596,8 @@ main .block>.title.big-title::after{background:linear-gradient(90deg,#1c4da1 62%
 .back-btn .icon{color:#fff}
 .audio-ctl .ac-stop{background:#b01e3c;border-color:#b01e3c;color:#fff}
 .btn.ghost,.conv-opt,.opt{background:var(--surface-2);border:1px solid #9aa3b5;color:var(--ink)}
-[data-theme=dark] .btn.ghost,[data-theme=dark] .conv-opt,[data-theme=dark] .opt{background:var(--surface-2);border-color:#3d568c}
 .btn.ghost.danger{color:var(--bad)}
 .filter-pills button,.pron-levels button{background:var(--surface-2);border:1px solid #9aa3b5;color:var(--ink)}
-[data-theme=dark] .filter-pills button,[data-theme=dark] .pron-levels button{border-color:#3d568c}
 .filter-pills button[aria-pressed="true"],.pron-levels button[aria-pressed="true"]{background:#173a8f;border-color:#173a8f;color:#fff}
 .pron-levels{flex-wrap:wrap;overflow:visible}
 .pron-levels button{flex:1 1 62px}
@@ -2808,3 +2803,6 @@ html[lang=en] .phero-shade{transform:scaleX(-1)}
 .verb-switch button[aria-pressed="true"]{background:#102a52;color:#fff}
 .conj-main select{background:#fffdf6;border:1px solid #cbbd9c}
 .tool-page-title{background:#102a52}
+
+/* Build509: levels grouped, each level with its own things. */
+.conv-level{margin-top:1.3rem}.conv-level-title{display:flex;justify-content:space-between;margin:0 0 .8rem;padding:.6rem .9rem;background:#102a52;color:#fff;border-radius:12px}.conv-card h4{margin:0 0 .35rem;font-size:1.1rem}.verb-switch{display:block}.conj-level-title{margin:.9rem 0 .45rem;color:#102a52}.conj-level-btns{display:flex;flex-wrap:wrap;gap:.5rem}

@@ -1589,8 +1589,9 @@ function viewConversation(id){
   return null};
  if(!sc){main.innerHTML=`<h2 class="title tool-page-title conv-title">${icon('message','section-icon')} تدريب المحادثة</h2>
   <p class="muted">اختار موقف، اسمع الطرف التاني، ورد باختيار الرد الطبيعي أو اكتبه بنفسك. تدريب موجّه خطوة بخطوة، مش محادثة حرة، والرد المكتوب بيتراجع بمعناه الأساسي.</p>
-  <div class="tools bento-grid conv-grid">${CONV_SCENARIOS.map(s=>{const b=bestOf(s);
-   return `<a class="tool conv-card" href="#/conversation/${s.id}"><h3>${siteLang==='en'&&s.titleEn?s.titleEn:s.title} · ${s.level}</h3><p>${siteLang==='en'&&s.goalEn?s.goalEn:s.goal}</p>${b!==null?`<p class="muted">أحسن نتيجة: ${b} من ${s.turns.length}</p>`:''}<span class="text-link">ابدأ ←</span></a>`}).join('')}</div>`;return}
+  ${['A1','A2','B1','B2','C1','C2'].map(lv=>{const items=CONV_SCENARIOS.filter(s=>s.level===lv);if(!items.length)return'';
+   return `<section class="conv-level" aria-label="${siteLang==='en'?'Level':'مستوى'} ${lv}"><h3 class="conv-level-title"><span>${siteLang==='en'?'Level':'مستوى'} ${lv}</span><span class="pill">${items.length} ${siteLang==='en'?'situations':'موقف'}</span></h3><div class="tools bento-grid conv-grid">${items.map(s=>{const b=bestOf(s);
+   return `<a class="tool conv-card" href="#/conversation/${s.id}"><h4>${siteLang==='en'&&s.titleEn?s.titleEn:s.title}</h4><p>${siteLang==='en'&&s.goalEn?s.goalEn:s.goal}</p>${b!==null?`<p class="muted">أحسن نتيجة: ${b} من ${s.turns.length}</p>`:''}<span class="text-link">ابدأ ←</span></a>`}).join('')}</div></section>`}).join('')}`;return}
  let turn=0,score=0,sessionBest=bestOf(sc)||0;
  const render=()=>{
   if(turn>=sc.turns.length){
