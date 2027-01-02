@@ -1,5 +1,5 @@
 'use strict';
-const MF_BUILD=505;
+const MF_BUILD=506;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 {const b=$('#buildNumber');if(b)b.textContent='رقم النسخة: Build '+MF_BUILD}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -723,7 +723,6 @@ function loadAudioMapBackground(){
   await loadAudioMap(false).catch(()=>{});
   for(const n of AUDIO_SHARDS){
    if(_lazyLoaded[n])continue;
-   await new Promise(r=>setTimeout(r,120));
    await loadLazy(n).catch(()=>{})}
   return audioAllLoaded()})().catch(()=>false);
  return _audioBgWarm}
@@ -770,8 +769,9 @@ function warmTools(lvArg){
  if(c&&(c.saveData||/slow-2g|2g/.test(c.effectiveType||'')))return Promise.resolve(false);
  const gap=()=>new Promise(r=>setTimeout(r,140));
  _toolsWarm[lv]=(async()=>{
+  await warmPronunciation(lv);
   await loadLazy('conv418');await loadLazy('conv419');await loadLazy('prod448');await loadLazy('level451');await loadLazy('conv209');await gap();
-  await loadCore(lv);return true})().catch(()=>false); /* Stage420: deep/rc/exam78 (~0.4-1.7MB parse) dropped from warming — routes load them on entry; warming them on the homepage made phones heavy */
+  return true})().catch(()=>false); /* Stage420: deep/rc/exam78 (~0.4-1.7MB parse) dropped from warming — routes load them on entry; warming them on the homepage made phones heavy */
  return _toolsWarm[lv]}
 function scheduleToolsWarm(){
  const grid=document.querySelector('.tools-home');if(!grid)return;
@@ -783,12 +783,18 @@ function scheduleToolsWarm(){
     data on touch devices and competed with scrolling/taps — the same
     background preload Stage398 banned on phones. Touch: warm only on
     intent (pointerdown/focusin above). Desktop keeps idle warming. */
- if(matchMedia('(pointer:coarse)').matches)return; /* Build495: no background fetching on touch; warm on intent only */
+ const touch=matchMedia('(pointer:coarse)').matches;
+ /* Build506 owner order: services must already be ready inside.
+    Touch warms only the current pronunciation level (core+deep+
+    audio shard) in an idle gap when the tools approach; the full
+    tool set still warms on intent, so the homepage stays light. */
+ const kickNear=()=>{const run=()=>touch?warmPronunciation():kick();
+  if('requestIdleCallback' in window)requestIdleCallback(run,{timeout:1800});
+  else setTimeout(run,350)};
  if('IntersectionObserver' in window){
-  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();kick()}},
-   {rootMargin:'700px 0px'});io.observe(grid)}
- const idle=()=>{if('requestIdleCallback' in window)requestIdleCallback(kick,{timeout:3500});
-  else setTimeout(kick,1800)};
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();kickNear()}},
+   {rootMargin:'500px 0px'});io.observe(grid)}
+ const idle=()=>{if(touch)return;kickNear()};
  if(document.readyState==='complete')setTimeout(idle,900);
  else addEventListener('load',()=>setTimeout(idle,900),{once:true})}
 /* Last-resort only: every spoken French text on the site has a pre-recorded
@@ -1021,13 +1027,13 @@ function spriteData(file){
  if(_spriteData.has(file))return _spriteData.get(file);
  const pr=fetch(file).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});
  _spriteData.set(file,pr);
- if(_spriteData.size>3)_spriteData.delete(_spriteData.keys().next().value);
+ if(_spriteData.size>6)_spriteData.delete(_spriteData.keys().next().value);
  pr.catch(()=>_spriteData.delete(file));return pr}
 function spriteBlob(file){
  if(_spriteBlobs.has(file))return _spriteBlobs.get(file);
  const pr=spriteData(file).then(b=>URL.createObjectURL(new Blob([b],{type:'audio/mpeg'})));
  _spriteBlobs.set(file,pr);
- if(_spriteBlobs.size>3)_spriteBlobs.delete(_spriteBlobs.keys().next().value);
+ if(_spriteBlobs.size>6)_spriteBlobs.delete(_spriteBlobs.keys().next().value);
  pr.catch(()=>_spriteBlobs.delete(file));return pr}
 /* Build484: a ready media element per warmed sprite file, with the
    blob already assigned and metadata loaded in the background, so a
@@ -1037,7 +1043,7 @@ const _spritePlayers=new Map();
 function spritePlayer(file){return spriteBlob(file).then(url=>{
  let a=_spritePlayers.get(file);
  if(!a){a=mkAudio(url);_spritePlayers.set(file,a);
-  if(_spritePlayers.size>3)_spritePlayers.delete(_spritePlayers.keys().next().value);
+  if(_spritePlayers.size>6)_spritePlayers.delete(_spritePlayers.keys().next().value);
   try{a.load()}catch(e){}}
  return a})}
 /* Stage442 owner order: sound must start fast on tap. Warm the exact
@@ -1063,6 +1069,7 @@ function warmSpeak(text,audioFile){
 let _warmIdleTimer=0;
 function scheduleWarmVisibleAudio(){
  clearTimeout(_warmIdleTimer);
+ if('cancelIdleCallback' in window)try{cancelIdleCallback(_warmIdleTimer)}catch(e){}
  const c=navigator.connection;
  if(c&&(c.saveData||/slow-2g|2g/.test(c.effectiveType||'')))return;
  const run=async()=>{try{
@@ -1078,7 +1085,7 @@ function scheduleWarmVisibleAudio(){
    await loadAudioMapBackground().catch(()=>{});
   const seen=new Set();let warmed=0,sprites=0;
   for(const b of btns){
-   if(warmed>=4)break;
+   if(warmed>=6)break;
    const refs=[];
    if(b.dataset.exaudio){const r=_exReg.get(+b.dataset.exaudio)||{};
     const f=resolveAudio(r.t,r.a);if(f)refs.push(f)}
@@ -1088,12 +1095,12 @@ function scheduleWarmVisibleAudio(){
    for(const f of refs){if(seen.has(f))continue;
     if(f.startsWith('sprite:')&&sprites>=3)continue;
     seen.add(f);if(f.startsWith('sprite:'))sprites++;
-    warmAudioRef(f);if(++warmed>=4)break}
+    warmAudioRef(f);if(++warmed>=6)break}
   }
  }catch(e){}};
  if('requestIdleCallback' in window)
-  _warmIdleTimer=setTimeout(()=>requestIdleCallback(run,{timeout:4000}),1200);
- else _warmIdleTimer=setTimeout(run,1400)}
+  _warmIdleTimer=requestIdleCallback(run,{timeout:700});
+ else _warmIdleTimer=setTimeout(run,0)}
 function playSpriteExact(file,st,en,slow,onended,onerror){
  const w={paused:true,ended:false,_off:st,_src:null,_t0:0,_buf:null,_dead:false,_want:true,_loading:true};
  let rate=audioRate(slow);
@@ -1278,6 +1285,11 @@ const speakBtnHidden=text=>audioCtl(`data-exaudio="${_reg({t:text,a:''})}"`);
 /* Stage442: start fetching/decoding on touch-down, before the click
    completes, so playback begins the moment the tap lands. */
 const _warmFromEvent=e=>{try{
+ const link=e.target.closest&&e.target.closest('a[href^="#/pronunciation"]');
+ if(e.type==='pointerover'&&e.relatedTarget&&((link&&link.contains(e.relatedTarget))||
+  e.target.closest&&e.target.closest('[data-speak],[data-seq],[data-exaudio]')?.contains(e.relatedTarget)))return;
+ if(link){const m=/#\/pronunciation\/(prea1|A1|A2|B1|C1)/.exec(link.getAttribute('href')||'');
+  warmPronunciation(m?m[1]:undefined)}
  const b=e.target.closest&&e.target.closest('[data-speak],[data-seq],[data-exaudio]');
  if(!b)return;primeSpriteCtx();
  if(b.dataset.exaudio){const r=_exReg.get(+b.dataset.exaudio)||{};warmSpeak(r.t,r.a)}
@@ -1292,6 +1304,7 @@ document.addEventListener('pointerdown',e=>{try{const b=e.target.closest&&e.targ
  addEventListener('pointerup',off,{once:true});addEventListener('pointercancel',off,{once:true});
  setTimeout(off,450)}catch(err){}},{passive:true});
 document.addEventListener('focusin',_warmFromEvent);
+document.addEventListener('pointerover',_warmFromEvent,{passive:true});
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-speak],[data-seq],[data-exaudio]');
  if(b&&b.dataset.exaudio){const r=_exReg.get(+b.dataset.exaudio)||{};speak(r.t,b.dataset.act==='slow'?true:b.dataset.act==='fast'?'fast':false,r.a,b.closest('.audio-ctl'))}
@@ -4261,6 +4274,31 @@ function pronSentences(lv){
  if(coreReady(lv)&&(lazyReady('deep'+lv)||_pronDeepFailed[lv])
   &&(!['B1','C1','C2'].includes(lv)||lazyReady('level450')))_pronCache[lv]=out;
  return out}
+/* Build506: warm the exact pronunciation level before entry —
+   data, sentence cache and current/next/prev sound — silently, so
+   the first tap inside never waits or shows a loading word. */
+const _pronWarm={};
+function warmPronunciation(lvArg){
+ const lv=lvArg==='prea1'||COURSE_LEVELS.includes(lvArg)?lvArg
+  :(COURSE_LEVELS.includes(state.placement)?state.placement:'A1');
+ if(_pronWarm[lv])return _pronWarm[lv];
+ const c=navigator.connection;
+ if(c&&(c.saveData||/slow-2g|2g/.test(c.effectiveType||'')))return Promise.resolve(false);
+ _pronWarm[lv]=(async()=>{
+  if(lv==='prea1')await Promise.all([loadLazy('prea1'),loadAudioMap('common')]);
+  else{
+   const jobs=[loadCore(lv),loadLazy('deep'+lv),loadLazy('audio'+lv)];
+   if(['B1','C1','C2'].includes(lv))jobs.push(loadLazy('level450'));
+   const [coreOk,deepOk]=await Promise.all(jobs);
+   merge448();if(coreOk&&!deepOk)_pronDeepFailed[lv]=true;
+   if(!coreOk)return false}
+  const list=pronSentences(lv);
+  if(list.length){let idx=0;
+   try{idx=Math.min(Math.max(0,parseInt(localStorage.getItem('mf.pronIdx.'+lv),10)||0),list.length-1)}catch(e){}
+   [list[idx],list[(idx+1)%list.length],list[(idx-1+list.length)%list.length]]
+    .filter(Boolean).forEach(x=>warmSpeak(x.fr,x.audio))}
+  return true})().catch(()=>false);
+ return _pronWarm[lv]}
 /* Stage 56: honest pronunciation scoring. The % is how much of the target
    sentence the browser's French speech recognizer understood, aligned
    word-by-word (exact=1, near-miss partial credit by edit distance,
@@ -4897,6 +4935,10 @@ try{const _sv=JSON.parse(sessionStorage.getItem('mf.pronResult')||'null');
  if(_sv&&typeof _sv==='object')Object.assign(_lastPronResult,_sv)}catch(e){}
 const pronPersist=()=>{try{sessionStorage.setItem('mf.pronResult',
  JSON.stringify(_lastPronResult))}catch(e){}};
+let _pronPersistTimer=0;
+const schedulePronPersist=()=>{clearTimeout(_pronPersistTimer);
+ _pronPersistTimer=setTimeout(pronPersist,250)};
+addEventListener('pagehide',()=>{clearTimeout(_pronPersistTimer);pronPersist()});
 const pronLowConf=conf=>conf>0&&conf<0.35;
 const pronRingHTML=(pct,label)=>`<div class="pron-ring" role="img" aria-label="${label} ${pct} في المية">
    <svg viewBox="0 0 84 84" aria-hidden="true"><circle class="pron-ring-bg" cx="42" cy="42" r="34"/>
@@ -5133,8 +5175,8 @@ function wireLessonPron(lv,u){
   $('#lpCtl').innerHTML=speakBtn(cur.fr,cur.audio,cur.fr,false,true);
   $('#lpOut').innerHTML=_lastPronResult.lessonKey===lv+'/'+u.id+'/'+idx+'/'+cur.fr?_lastPronResult.lesson:''};
  show();
- $('#lpNext').onclick=()=>{if(sr&&sr._mfCancel)sr._mfCancel();_lastPronResult.lesson='';_lastPronResult.lessonKey='';pronPersist();idx=(idx+1)%items.length;stopAudio();show()};
- $('#lpPrev').onclick=()=>{if(sr&&sr._mfCancel)sr._mfCancel();_lastPronResult.lesson='';_lastPronResult.lessonKey='';pronPersist();idx=(idx-1+items.length)%items.length;stopAudio();show()};
+ $('#lpNext').onclick=()=>{if(sr&&sr._mfCancel)sr._mfCancel();_lastPronResult.lesson='';_lastPronResult.lessonKey='';schedulePronPersist();idx=(idx+1)%items.length;stopAudio();show()};
+ $('#lpPrev').onclick=()=>{if(sr&&sr._mfCancel)sr._mfCancel();_lastPronResult.lesson='';_lastPronResult.lessonKey='';schedulePronPersist();idx=(idx-1+items.length)%items.length;stopAudio();show()};
  btn.onclick=()=>{if(sr&&sr._mfCancel)sr._mfCancel();_lastPronResult.lesson='';_lastPronResult.lessonKey='';pronPersist();sr=pronRecognize(btn,$('#lpOut'),items[idx].fr,best=>{
   if(!pronLowConf(best.conf))pronSaveScore(best.sc.pct);
   _lastPronResult.lessonKey=lv+'/'+u.id+'/'+idx+'/'+items[idx].fr;
@@ -5370,9 +5412,6 @@ function viewPronunciation(modeArg){let sr=null;
    <h3>اتكلم بحرية</h3>
    <p>أي كلمة أو جملة فرنساوي من عندك، وهنقولك إيه اللي اتفهم.</p></div>
   <p class="pron-main-action"><button type="button" class="btn gold pron-mic" id="freeBtn">${icon('mic')} اتكلم دلوقتي</button></p>
-  <div class="pron-free-load" id="freeLoad" hidden role="status">
-   <span class="pron-free-bar"><i id="freeBar"></i></span>
-   <small>بنجهّز القاموس لأول مرة بس…</small></div>
   <div class="pron-text-fallback">
    <label for="freeText">${(window.SpeechRecognition||window.webkitSpeechRecognition)
     ?'أو اكتب جملة':'الميكروفون مش متاح هنا — اكتب جملة'}</label>
@@ -5395,35 +5434,45 @@ function viewPronunciation(modeArg){let sr=null;
  <button type="button" class="btn btn-next" id="pronNext">اللي بعدها ←</button></p>
  <p class="pron-main-action"><button type="button" class="btn pron-mic" id="srBtn">${icon('mic')} صحّح نطقي</button></p>
  <div id="srOut" aria-live="polite"></div></div>`;
- const current=()=>pronSentences(level)[idx];
+ let pronList=[],pronListLevel='',saveIdxTimer=0;
+ const getList=()=>{if(pronListLevel!==level||!pronList.length){
+   pronList=pronSentences(level);if(pronList.length)pronListLevel=level}
+  return pronList};
+ const saveIdxSoon=()=>{clearTimeout(saveIdxTimer);
+  saveIdxTimer=setTimeout(()=>{try{localStorage.setItem('mf.pronIdx.'+level,String(idx))}catch(e){}},250)};
+ onRouteCleanup(()=>{clearTimeout(saveIdxTimer);
+  try{localStorage.setItem('mf.pronIdx.'+level,String(idx))}catch(e){}});
+ const current=()=>getList()[idx];
  const cancelSr=()=>{try{if(sr&&sr._mfCancel)sr._mfCancel()}catch(e){}sr=null};
  const setGuidedEnabled=on=>{['#pronPrev','#pronNext','#srBtn'].forEach(s=>{const el=$(s);if(el)el.disabled=!on})};
- const show=()=>{const list=pronSentences(level);
+ const show=()=>{const list=getList();
   if(!list.length){setGuidedEnabled(false);
-   const t=$('#pronText');if(t)t.textContent='…';
+   const t=$('#pronText');if(t)t.textContent='';
    const c=$('#pronCount');if(c)c.textContent='';return}
   setGuidedEnabled(true);
-  idx=Math.min(idx,list.length-1);const cur=current();
-  try{localStorage.setItem('mf.pronIdx.'+level,String(idx))}catch(e){}
+  idx=Math.min(idx,list.length-1);const cur=list[idx];
+  saveIdxSoon();
   $('#pronText').textContent=cur.fr;
   $('#pronAr').textContent=cur.ar||'';
   $('#pronCount').textContent=`${idx+1} من ${list.length}`;
   $('#pronCtl').innerHTML=speakBtn(cur.fr,cur.audio,cur.fr,false,true);
-  loadAudioMap(false).then(()=>{warmSpeak(cur.fr,cur.audio);
-   const nx=list[(idx+1)%list.length],pv=list[(idx-1+list.length)%list.length];
-   if(nx&&nx!==cur)warmSpeak(nx.fr,nx.audio);if(pv&&pv!==cur&&pv!==nx)warmSpeak(pv.fr,pv.audio)}).catch(()=>{}); /* Stage463: next/prev ready before the tap */
+  warmSpeak(cur.fr,cur.audio);
+  const nx=list[(idx+1)%list.length],pv=list[(idx-1+list.length)%list.length];
+  if(nx&&nx!==cur)warmSpeak(nx.fr,nx.audio);if(pv&&pv!==cur&&pv!==nx)warmSpeak(pv.fr,pv.audio);
   const out=$('#srOut');if(out)out.innerHTML=_lastPronResult.guidedKey===level+'/'+idx+'/'+cur.fr?_lastPronResult.guided:''};
  show();
- if(pronPending)pronLoad(level).then(ok=>{if(location.hash.startsWith('#/pronunciation')&&ok)show()});
+ if(pronPending)pronLoad(level).then(ok=>{pronList=[];pronListLevel='';
+  if(location.hash.startsWith('#/pronunciation')&&ok)show()});
  if(_lastPronResult.free)$('#freeOut').innerHTML=_lastPronResult.free;
- $$('[data-pron-lv]').forEach(btn=>btn.onclick=async()=>{cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';pronPersist();level=btn.dataset.pronLv;idx=savedIdx(level);
+ $$('[data-pron-lv]').forEach(btn=>btn.onclick=async()=>{cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';schedulePronPersist();level=btn.dataset.pronLv;idx=savedIdx(level);pronList=[];pronListLevel='';
   $$('[data-pron-lv]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));stopAudio();
   history.replaceState(null,'',level==='base'?'#/pronunciation':'#/pronunciation/'+level);
   if(!pronReady(level)){show();
-   if(!await pronLoad(level)){toast('جمل المستوى ده ما اتحمّلتش — جرّب تاني');return}}
+   if(!await pronLoad(level)){toast('جمل المستوى ده ما فتحتش — جرّب تاني');return}
+   pronList=[];pronListLevel=''}
   if(location.hash.startsWith('#/pronunciation'))show()});
- $('#pronNext').onclick=()=>{const n=pronSentences(level).length;if(!n)return;cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';pronPersist();idx=(idx+1)%n;stopAudio();show()};
- $('#pronPrev').onclick=()=>{const n=pronSentences(level).length;if(!n)return;cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';pronPersist();idx=(idx-1+n)%n;stopAudio();show()};
+ $('#pronNext').onclick=()=>{const n=getList().length;if(!n)return;cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';schedulePronPersist();idx=(idx+1)%n;stopAudio();show()};
+ $('#pronPrev').onclick=()=>{const n=getList().length;if(!n)return;cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';schedulePronPersist();idx=(idx-1+n)%n;stopAudio();show()};
  $('#srBtn').onclick=()=>{const cur=current();if(!cur)return;cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';pronPersist();sr=pronRecognize($('#srBtn'),$('#srOut'),cur.fr,best=>{
   if(!pronLowConf(best.conf))pronSaveScore(best.sc.pct);
   _lastPronResult.guidedKey=level+'/'+idx+'/'+cur.fr;
@@ -5436,18 +5485,9 @@ function viewPronunciation(modeArg){let sr=null;
     first build, so later entries open instantly with no loading. */
  let freeReady=!!_freeDict;
  const freeLoadUI=async()=>{
-  if(freeReady)return;
-  $('#freeBtn').disabled=true;
-  const showT=setTimeout(()=>{const el=$('#freeLoad');if(el)el.hidden=false},350);
-  try{await freeDictAsync(pct=>{const bar=$('#freeBar');
-   if(bar)bar.style.width=pct+'%'})}catch(e){clearTimeout(showT);
-   const el2=$('#freeLoad');if(el2)el2.hidden=true;
-   const b2=$('#freeBtn');if(b2)b2.disabled=false;
-   toast('القاموس ما اتحمّلش — جرّب تاني');return}
-  clearTimeout(showT);
-  const el=$('#freeLoad');if(el)el.hidden=true;
-  freeReady=true;
-  const b=$('#freeBtn');if(b)b.disabled=false};
+  if(freeReady)return true;
+  try{await freeDictAsync();freeReady=true;return true}
+  catch(e){return false}};
  const setPronMode=async(mode)=>{
   cancelSr();
   pronMode=mode==='free'?'free':'guided';const free=pronMode==='free';
@@ -5456,9 +5496,10 @@ function viewPronunciation(modeArg){let sr=null;
   $('#pronFree').hidden=!free;$('#pronGuided').hidden=free;stopAudio();
   const h=free?'#/pronunciation/free':(level==='base'?'#/pronunciation':'#/pronunciation/'+level);
   if(location.hash!==h)history.replaceState(null,'',h);
-  if(free)await freeLoadUI();
+  if(free)freeLoadUI();
   else if(!pronReady(level)){show();
-   if(await pronLoad(level)&&location.hash.startsWith('#/pronunciation'))show()}};
+   if(await pronLoad(level)&&location.hash.startsWith('#/pronunciation')){
+    pronList=[];pronListLevel='';show()}}};
  $$('[data-pron-mode]').forEach(tab=>{tab.onclick=()=>setPronMode(tab.dataset.pronMode);
   tab.onkeydown=e=>{const tabs=$$('[data-pron-mode]'),i=tabs.indexOf(tab);
    const rtl=document.documentElement.dir!=='ltr';
@@ -5472,14 +5513,14 @@ function viewPronunciation(modeArg){let sr=null;
  $('#freeText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#freeTextBtn').click()}});
  $('#freeTextBtn').onclick=async()=>{const text=$('#freeText').value.trim();
   if(!text||!pronWords(text).length){toast('اكتب جملة فرنساوي الأول');return}
-  if(!freeReady){$('#freeTextBtn').disabled=true;await freeLoadUI();
-   $('#freeTextBtn').disabled=false;
-   if(!freeReady)return} /* round-18: no fake 0% from an empty dict */
+  if(!freeReady&&!await freeLoadUI()){toast('جرّب تاني');return}
   const sc=freeScore(text);
   _lastPronResult.free='<p class="feedback">فحص كلمات مكتوبة، مش تقييم نطق.</p>'
    +freeResultHTML(sc,text,1,true);
   $('#freeOut').innerHTML=_lastPronResult.free};
- $('#freeBtn').onclick=()=>{if(!freeReady){freeLoadUI().then(()=>{if(freeReady)toast('القاموس جاهز — دوس «اتكلم دلوقتي»')});return}cancelSr();_lastPronResult.free='';sr=pronRecognize($('#freeBtn'),$('#freeOut'),null,best=>{
+ $('#freeBtn').onclick=()=>{freeLoadUI();cancelSr();_lastPronResult.free='';
+  sr=pronRecognize($('#freeBtn'),$('#freeOut'),null,async best=>{
+  if(!freeReady&&!await freeLoadUI()){toast('جرّب تاني');return}
   const sc=freeScore(best.said);
   if(!pronLowConf(best.conf))pronSaveScore(sc.pct);
   _lastPronResult.free=freeResultHTML(sc,best.said,best.conf);pronPersist();
@@ -7132,8 +7173,8 @@ function router(){
     side. Soft rise from below + fade, smooth and calm. */
  if(window._mfAnim!==curHash){window._mfAnim=curHash;
   if(main.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-   main.animate([{opacity:0,transform:'translateY(14px) scale(.995)'},{opacity:1,transform:'none'}],
-    {duration:380,easing:'cubic-bezier(.32,.72,0,1)'})}
+   main.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
+    {duration:200,easing:'cubic-bezier(.32,.72,0,1)'})}
  scheduleWarmVisibleAudio();
  main.focus({preventScroll:true})}
 const backBtnEl=$('#backBtn');if(backBtnEl)backBtnEl.onclick=goBack;
