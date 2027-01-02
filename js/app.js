@@ -1,5 +1,5 @@
 'use strict';
-const MF_BUILD=504;
+const MF_BUILD=505;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 {const b=$('#buildNumber');if(b)b.textContent='رقم النسخة: Build '+MF_BUILD}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7128,12 +7128,12 @@ function router(){
     if(soft)soft.textContent='البرنامج ما اتحمّلش — اتأكد من النت وحدّث الصفحة.';
     toast('جزء من المحتوى ما اتحمّلش — حدّث الصفحة لو لقيت حاجة ناقصة')}})}
  applyExplainMode(main);watchFusha();syncExplainToggle();applySiteLang();document.body.classList.add('app-ready');
- /* Build504: iOS-style push motion on navigation only (not lazy
-    re-renders of the same page), WAAPI so no reflow/paint delay. */
+ /* Build505 owner order: navigation motion must NOT come from the
+    side. Soft rise from below + fade, smooth and calm. */
  if(window._mfAnim!==curHash){window._mfAnim=curHash;
   if(main.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-   main.animate([{opacity:0,transform:'translateX(-28px)'},{opacity:1,transform:'none'}],
-    {duration:450,easing:'cubic-bezier(.32,.72,0,1)'})}
+   main.animate([{opacity:0,transform:'translateY(14px) scale(.995)'},{opacity:1,transform:'none'}],
+    {duration:380,easing:'cubic-bezier(.32,.72,0,1)'})}
  scheduleWarmVisibleAudio();
  main.focus({preventScroll:true})}
 const backBtnEl=$('#backBtn');if(backBtnEl)backBtnEl.onclick=goBack;
