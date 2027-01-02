@@ -1,5 +1,5 @@
 'use strict';
-const MF_BUILD=506;
+const MF_BUILD=507;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 {const b=$('#buildNumber');if(b)b.textContent='رقم النسخة: Build '+MF_BUILD}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -43,7 +43,7 @@ const frOf=w=>w.gender==='مذكر/مؤنث'?w.fr.replace(/^(le|la) /,'le/la ').
 /* Multiword entries often carry head-word-only IPA: mark it with … */
 const ipaOf=w=>{const ipa=w.ipa||'';return(ipa&&w.base&&w.base.includes(' ')&&!ipa.includes(' '))?ipa.replace(/\/$/,'…/'):ipa};
 const deepWords=(lv,id)=>{const d=deepUnit(lv,id);return d?(d.vocab||[]).map(w=>fixGender({fr:w[0],base:w[1],ar:w[2],gender:w[3],ipa:w[4],ex:w[5],exAr:w[6],audio:w[7]||'',exAudio:w[8]||''})):[]};
-const vocabCardHTML=w=>{const ve=vocabExample(w);return `<article class="vocab-card"><div class="vocab-head"><span class="vocab-word fr" lang="fr">${esc(frOf(w))}</span><span class="gender ${(w.gender||'').includes('مؤنث')?'f':'m'}">${esc(genderOf(w))}</span><span class="vocab-ipa fr" lang="fr">${esc(ipaOf(w))}</span></div><p class="vocab-ar">${esc(w.ar)}</p>${ve?`<p class="vocab-ex fr" lang="fr">${esc(ve.ex)}</p><p class="vocab-exar muted">${esc(ve.exAr)}</p>`:''}<div class="vocab-audio"><span class="va-label">الكلمة</span>${speakBtn(w.base,w.audio)}${ve?`<span class="va-label">الجملة</span>${speakBtn(ve.ex,ve.exAudio)}`:''}</div></article>`};
+const vocabCardHTML=w=>{const ve=vocabExample(w);return `<article class="vocab-card"><div class="vocab-head"><span class="vocab-word fr" lang="fr">${esc(frOf(w))}</span><span class="gender ${(w.gender||'').includes('مؤنث')?'f':'m'}">${esc(genderOf(w))}</span><span class="vocab-ipa fr" lang="fr">${esc(ipaOf(w))}</span></div><p class="vocab-ar">${esc(w.ar)}</p>${ve?`<p class="vocab-ex fr" lang="fr">${esc(ve.ex)}</p><p class="vocab-exar muted">${esc(ve.exAr)}</p>`:''}<div class="vocab-audio"><span class="va-label">الكلمة</span>${speakBtn(w.fr,w.audio)}${ve?`<span class="va-label">الجملة</span>${speakBtn(ve.ex,ve.exAudio)}`:''}</div></article>`};
 /* Round-21: allWords rebuilt ~11.4k word objects on EVERY vocab
    question / dictionary keystroke (2.5–5.3ms each on desktop, far
    worse on a low-end phone). Cache it (+ per-level lists + phrases);
@@ -920,7 +920,7 @@ function resolveAudio(text,audioFile){
  try{const words=allWords(),key=String(words.length);
   if(key!==_baseAudioKey){_baseAudioKey=key;_baseAudio={};
    words.forEach(w=>{const b=w.base||w.fr;
-    if(b&&w.audio){const n=normAudioKey(b);
+    if(b&&w.audio&&normAudioKey(w.fr||b)===normAudioKey(b)){const n=normAudioKey(b);
      if(n&&!_baseAudio[n])_baseAudio[n]=w.audio}})}
   return (_baseAudio&&_baseAudio[normAudioKey(text)])||''}catch(e){return''}}
 /* build325 audit (core/grammar template examples): an example sentence
@@ -1152,9 +1152,11 @@ function playFile(file,slow,onended,onerror){
    keepAudioRate(el,slow);
    el.onended=()=>fin(onended);el.onerror=()=>fin(onerror);
    const iv2=setInterval(()=>{if(curAudio!==el||done){clearInterval(iv2);return}
-    if(!el.paused&&el.currentTime>=en){clearInterval(iv2);el.pause();fin(onended)}},40);
+    if(!el.paused&&el.currentTime>=en){clearInterval(iv2);el.pause();fin(onended)}},25);
    let started=false;
    const go=()=>{if(started||done||curAudio!==el||!el._mfWant)return;
+    if(Math.abs(el.currentTime-st)>.45){try{el.currentTime=st}catch(e){}
+     setTimeout(()=>{if(!started&&Math.abs(el.currentTime-st)<=.45)go();else if(!started)fin(onerror)},450);return}
     started=true;applyAudioRate(el,slow);
     el.play().then(()=>applyAudioRate(el,slow)).catch(()=>fin(onerror))};
    const seek=()=>{applyAudioRate(el,slow);
@@ -1201,9 +1203,9 @@ function speakSeq(parts,slow=false,ctl=null,full=''){cancelSR();primeSpriteCtx()
  const step=()=>{if(curSeq!==seq)return;
   if(seq.i>=parts.length){curSeq=null;curAudio=null;clearCtl();return}
   const file=resolveAudio(parts[seq.i],'');
-  if(!file){curSeq=null;curAudio=null;clearCtl();speakTTS(parts.join(' '),slow);return}
+  if(!file){const rest=parts.slice(seq.i).join(' ');curSeq=null;curAudio=null;clearCtl();speakTTS(rest,slow);return}
   playFile(file,curSlow,()=>{seq.i++;step()},
-   ()=>{if(curSeq===seq){curSeq=null;curAudio=null;clearCtl();speakTTS(parts.join(' '),slow)}})};
+   ()=>{if(curSeq===seq){const rest=parts.slice(seq.i).join(' ');curSeq=null;curAudio=null;clearCtl();speakTTS(rest,slow)}})};
  step()}
 function speak(text,slow=false,audioFile='',ctl=null){cancelSR();primeSpriteCtx();
  const file=resolveAudio(text,audioFile);
@@ -1893,7 +1895,7 @@ function viewLesson(lv,id,stepId){const L=D[lv],u=L?.units.find(x=>x.id===+id);
    <div class="vocab-list">
    ${u.vocab.map(w=>{const ve=vocabExample({...w,lv,unit:u.id});return `<article class="vocab-card"><div class="vocab-head"><span class="vocab-word fr" lang="fr">${esc(frOf(w))}</span><span class="gender ${(w.gender||'').includes('مؤنث')?'f':'m'}">${esc(genderOf(w))}</span><span class="vocab-ipa fr" lang="fr" title="النطق الصوتي${w.base&&w.base.includes(' ')&&!(w.ipa||'').includes(' ')?' للكلمة الأولى بس':''}">${esc(ipaOf(w))}</span></div>
    <p class="vocab-ar">${esc(w.ar)}</p>${ve?`<p class="vocab-ex fr" lang="fr">${esc(ve.ex)}</p><p class="vocab-exar muted">${esc(ve.exAr)}</p>`:''}
-   <div class="vocab-audio"><span class="va-label">الكلمة</span>${speakBtn(w.base,w.audio)}${ve?`<span class="va-label">الجملة</span>${speakBtn(ve.ex,ve.exAudio)}`:''}</div></article>`}).join('')}
+   <div class="vocab-audio"><span class="va-label">الكلمة</span>${speakBtn(w.fr,w.audio)}${ve?`<span class="va-label">الجملة</span>${speakBtn(ve.ex,ve.exAudio)}`:''}</div></article>`}).join('')}
    </div>`]);
  steps.push([`القاعدة: ${escAr(g.titleAr)}`,'grammar','step-grammar',
   `<p class="grammar-fr fr" lang="fr">${esc(g.title)}</p>
@@ -4143,9 +4145,9 @@ function viewConjugation(){const verbs=Object.keys(VERBS);let tense='present';
    let k=0;
    const nextFile=()=>{if(tok!==playTok)return;
     if(k>=files.length){setTimeout(()=>step(i+1),400);return}
-    playFile(files[k++],false,
+    const cur=files[k++];playFile(cur,false,
      ()=>setTimeout(nextFile,120),
-     ()=>{if(tok===playTok){speakTTS(f,false);
+     ()=>{if(tok===playTok){speakTTS(parts?parts[i].slice(k-1).join(' '):f,false);
        setTimeout(()=>step(i+1),2400)}})};
    nextFile()};
   step(0)};
@@ -6895,7 +6897,7 @@ function viewCurricula(gid,unit){
    <h3>${icon('headphones','section-icon')} ${en?'Lesson 3: unit dialogue':'الدرس الثالث: حوار الوحدة'}</h3>
    <div class="card">${currDialogue(u,gid).map(d=>`<p dir="ltr"><strong>${esc(d[0])}</strong> ${speakBtn(d[0])}</p><p class="muted">${esc(d[1])}</p>`).join('')}</div>
    <h3>${icon('book','section-icon')} ${en?'Reading and listening text':'نص قراءة واستماع'}</h3>
-   ${(()=>{const r=currReading(u,gid);return `<div class="card"><p class="fr reading-text" dir="ltr" lang="fr">${esc(r.fr)}</p>${speakBtn(u.reading[0])}<p class="muted">${esc(r.ar)}</p>${r.restFr?`<details class="lc-units"><summary>${icon('book')} ${en?'Rest of the text — optional':'باقي النص — اختياري'}</summary><p class="fr reading-text" dir="ltr" lang="fr">${esc(r.restFr)}</p><p class="muted">${esc(r.restAr)}</p></details>`:''}${r.extFr?`<p><strong>${en?'Extra paragraph':'فقرة إضافية'}</strong></p><p class="fr reading-text" dir="ltr" lang="fr">${esc(r.extFr)}</p>${speakBtnSeq(r.extParts)}<p class="muted">${esc(r.extAr)}</p>`:''}</div>`})()}
+   ${(()=>{const r=currReading(u,gid);return `<div class="card"><p class="fr reading-text" dir="ltr" lang="fr">${esc(r.fr)}</p>${speakBtn(r.fr)}<p class="muted">${esc(r.ar)}</p>${r.restFr?`<details class="lc-units"><summary>${icon('book')} ${en?'Rest of the text — optional':'باقي النص — اختياري'}</summary><p class="fr reading-text" dir="ltr" lang="fr">${esc(r.restFr)}</p>${speakBtn(r.restFr)}<p class="muted">${esc(r.restAr)}</p></details>`:''}${r.extFr?`<p><strong>${en?'Extra paragraph':'فقرة إضافية'}</strong></p><p class="fr reading-text" dir="ltr" lang="fr">${esc(r.extFr)}</p>${speakBtnSeq(r.extParts)}<p class="muted">${esc(r.extAr)}</p>`:''}</div>`})()}
    <h3>${icon('target','section-icon')} ${en?`Unit exercises (${quiz.length} questions)`:`تدريبات الوحدة (${quiz.length} أسئلة)`}</h3><div id="currQuiz">${quiz.map((q,i)=>exerciseHTML(q,i)).join('')}</div>
    <h3>${icon('pen','section-icon')} ${en?'Writing task':'مهمة كتابة'}</h3>
    <div class="card"><p>${esc(en?enM(u.writing||''):u.writing||'')}</p><textarea class="ex-input curr-writing" id="currWrite" rows="4" maxlength="8000" aria-label="${en?'Your answer in French':'إجابتك بالفرنساوي'}" placeholder="${en?'Write your answer in French here, using the unit words and the rule':'اكتب إجابتك بالفرنساوي هنا، واستخدم كلمات الوحدة والقاعدة'}"></textarea><p class="muted">${en?'Check your writing yourself: did you use the unit words? Did you apply the rule?':'راجع كتابتك بنفسك: استخدمت كلمات الوحدة؟ طبّقت القاعدة؟'} <span id="currWriteSaved">${en?'Your writing is saved on your device and comes back when you open the unit again':'كتابتك بتتحفظ على جهازك وترجعلك لما تفتح الوحدة تاني'}</span></p></div>
