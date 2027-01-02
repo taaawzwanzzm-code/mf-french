@@ -1,5 +1,5 @@
 'use strict';
-const MF_BUILD=510;
+const MF_BUILD=512;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 {const b=$('#buildNumber');if(b)b.textContent='رقم النسخة: Build '+MF_BUILD}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -4435,8 +4435,7 @@ function warmPronunciation(lvArg){
   const list=pronSentences(lv);
   if(list.length){let idx=0;
    try{idx=Math.min(Math.max(0,parseInt(localStorage.getItem('mf.pronIdx.'+lv),10)||0),list.length-1)}catch(e){}
-   [list[idx],list[(idx+1)%list.length],list[(idx-1+list.length)%list.length]]
-    .filter(Boolean).forEach(x=>warmSpeak(x.fr,x.audio))}
+   const cur=list[idx];if(cur)warmSpeak(cur.fr,cur.audio)}
   return true})().catch(()=>false);
  return _pronWarm[lv]}
 /* Stage 56: honest pronunciation scoring. The % is how much of the target
@@ -5174,10 +5173,15 @@ function pronRecognize(btn,out,target,onDone,scorer){stopAudio();cancelSR();
  if(stopBtn)stopBtn.onclick=()=>r._mfStop();
  const deliver=(said,conf)=>{if(!finish())return;
   const sc=target?pronScore(target,said):null;
-  onDone({said,sc,conf})};
+  try{onDone({said,sc,conf})}catch(e){
+   try{out.innerHTML='<p class="feedback no">حصل خطأ في عرض النتيجة. حاول تاني.</p>'}catch(_){}}};
  /* a hung recognizer (network) must not leave the button dead */
  timer=setTimeout(()=>{try{r.abort()}catch(e){}
-  if(finish())out.innerHTML='<p class="feedback no">التعرف على الكلام أخد وقت طويل. قرّب من الميكروفون وحاول تاني.</p>'},20000);
+  if(finish())out.innerHTML='<p class="feedback no">التعرف على الكلام أخد وقت طويل. قرّب من الميكروفون وحاول تاني.</p>'},18000);
+ /* Build512: a recognizer that hears nothing must end with a clear
+    message instead of leaving the listening screen hanging */
+ setTimeout(()=>{if(!done&&!lastInterim.trim()){try{r.abort()}catch(e){}
+  if(finish())out.innerHTML='<p class="feedback no">ما سمعناش صوت. قرّب من الميكروفون واتكلم بصوت عالي وحاول تاني.</p>'}},12000);
  r.onresult=e=>{let interim='';const finals=[];
   for(const res of e.results){if(res.isFinal)finals.push(res);else interim+=res[0].transcript}
   if(interim&&!finals.length){lastInterim=interim;const now=Date.now();
@@ -5187,7 +5191,7 @@ function pronRecognize(btn,out,target,onDone,scorer){stopAudio();cancelSR();
    if(target)interimTimer=setTimeout(()=>{if(!done&&lastInterim.trim()
      &&pronScore(target,lastInterim.trim()).pct>=92){
      try{r.abort()}catch(e){}deliver(lastInterim.trim(),0)}},900);
-   if(now-lastInterimAt>150){lastInterimAt=now;
+   if(now-lastInterimAt>400){lastInterimAt=now;
     out.innerHTML=`<p class="muted">${en?'Listening':'بيسمعك'}: <span class="fr" lang="fr">${esc(interim)}</span>…</p><p class="pron-stop-row"><button type="button" class="btn pron-stop-btn" data-pron-stop>${icon('stop')}${en?' Stop now':' وقف دلوقتي'}</button></p>`;
     const sb=out.querySelector('[data-pron-stop]');if(sb)sb.onclick=()=>r._mfStop()}return}
   if(!finals.length||done)return;
@@ -5202,7 +5206,7 @@ function pronRecognize(btn,out,target,onDone,scorer){stopAudio();cancelSR();
      segment count is small, same-index otherwise. */
   const combos=[];
   if(finals.length<=3){const walk=(k,acc)=>{if(k===finals.length){combos.push(acc);return}
-    for(let i=0;i<finals[k].length;i++)walk(k+1,[...acc,i])};walk(0,[])}
+    for(let i=0;i<Math.min(finals[k].length,finals.length>1?3:5);i++)walk(k+1,[...acc,i])};walk(0,[])}
   else for(let i=0;i<altCount;i++)combos.push(finals.map(()=>i));
   for(const combo of combos){
    const said=finals.map((res,k)=>res[Math.min(combo[k],res.length-1)].transcript).join(' ').trim();
@@ -5633,8 +5637,12 @@ function viewPronunciation(modeArg){let sr=null;
   $('#pronCount').textContent=`${idx+1} من ${list.length}`;
   $('#pronCtl').innerHTML=speakBtn(cur.fr,cur.audio,cur.fr,false,true);
   warmSpeak(cur.fr,cur.audio);
-  const nx=list[(idx+1)%list.length],pv=list[(idx-1+list.length)%list.length];
-  if(nx&&nx!==cur)warmSpeak(nx.fr,nx.audio);if(pv&&pv!==cur&&pv!==nx)warmSpeak(pv.fr,pv.audio);
+  /* Build512: decoding next+prev sprites on every flip froze weak
+     phones; warm them later, only if still on this sentence */
+  const nx=list[(idx+1)%list.length],pv=list[(idx-1+list.length)%list.length],at=idx;
+  setTimeout(()=>{if(idx!==at||!location.hash.startsWith('#/pronunciation'))return;
+   if(nx&&nx!==cur)warmSpeak(nx.fr,nx.audio);
+   setTimeout(()=>{if(idx===at&&pv&&pv!==cur&&pv!==nx)warmSpeak(pv.fr,pv.audio)},700)},700);
   const out=$('#srOut');if(out)out.innerHTML=_lastPronResult.guidedKey===level+'/'+idx+'/'+cur.fr?_lastPronResult.guided:''};
  show();
  if(pronPending){const lv0=level;
@@ -5660,8 +5668,8 @@ function viewPronunciation(modeArg){let sr=null;
  $('#srBtn').onclick=()=>{const cur=current();if(!cur)return;cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';pronPersist();sr=pronRecognize($('#srBtn'),$('#srOut'),cur.fr,best=>{
   if(!pronLowConf(best.conf))pronSaveScore(best.sc.pct);
   _lastPronResult.guidedKey=level+'/'+idx+'/'+cur.fr;
-  _lastPronResult.guided=pronResultHTML(best.sc,best.said,best.conf);pronPersist();
-  $('#srOut').innerHTML=_lastPronResult.guided;
+  _lastPronResult.guided=pronResultHTML(best.sc,best.said,best.conf);schedulePronPersist();
+  const _o=$('#srOut');if(_o)_o.innerHTML=_lastPronResult.guided;
   if(pronLowConf(best.conf))return;
   if(best.sc.pct>=85)addPronXP(10,'لنطق واضح '+best.sc.pct+'%');
   else if(best.sc.pct>=50)addPronXP(5,'لتدريب النطق')})};
@@ -5680,7 +5688,7 @@ function viewPronunciation(modeArg){let sr=null;
   $('#pronFree').hidden=!free;$('#pronGuided').hidden=free;stopAudio();
   const h=free?'#/pronunciation/free':(level==='base'?'#/pronunciation':'#/pronunciation/'+level);
   if(location.hash!==h)history.replaceState(null,'',h);
-  if(free)freeLoadUI();
+  /* Build512: dictionary builds on first use, not on tab entry */
   else if(!pronReady(level)){show();
    if(await pronLoad(level)&&location.hash.startsWith('#/pronunciation')){
     pronList=[];pronListLevel='';show()}}};
@@ -5693,7 +5701,7 @@ function viewPronunciation(modeArg){let sr=null;
    else if(e.key==='Home')j=0;else if(e.key==='End')j=tabs.length-1;
    if(j===null)return;e.preventDefault();
    const nxt=tabs[(j+tabs.length)%tabs.length];nxt.focus();setPronMode(nxt.dataset.pronMode)}});
- if(pronMode==='free')freeLoadUI();
+ /* Build512: free entry stays instant; dictionary on first use */
  $('#freeText').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#freeTextBtn').click()}});
  $('#freeTextBtn').onclick=async()=>{const text=$('#freeText').value.trim();
   if(!text||!pronWords(text).length){toast('اكتب جملة فرنساوي الأول');return}
@@ -5707,8 +5715,8 @@ function viewPronunciation(modeArg){let sr=null;
   if(!freeReady&&!await freeLoadUI()){toast('جرّب تاني');return}
   const sc=freeScore(best.said);
   if(!pronLowConf(best.conf))pronSaveScore(sc.pct);
-  _lastPronResult.free=freeResultHTML(sc,best.said,best.conf);pronPersist();
-  $('#freeOut').innerHTML=_lastPronResult.free;
+  _lastPronResult.free=freeResultHTML(sc,best.said,best.conf);schedulePronPersist();
+  const _fo=$('#freeOut');if(_fo)_fo.innerHTML=_lastPronResult.free;
   if(pronLowConf(best.conf))return;
   if(sc.pct>=75)addPronXP(10,'لنطق حر واضح '+sc.pct+'%');
   else if(sc.pct>=50)addPronXP(5,'لتدريب النطق الحر')},said=>freeScore(said).pct)}}
