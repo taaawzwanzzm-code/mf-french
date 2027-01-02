@@ -1,5 +1,5 @@
 'use strict';
-const MF_BUILD=509;
+const MF_BUILD=510;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 {const b=$('#buildNumber');if(b)b.textContent='رقم النسخة: Build '+MF_BUILD}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -679,19 +679,20 @@ let muted=store.get('muted',false)===true;
    audio map ≈1.9MB) loads after first paint / on demand, not upfront.
    The service worker still precaches it in the background for offline. */
 const MF_LAZY={en2:'data/en2.js',audio:'data/audio-map.js',audioCommon:'data/audio-map-common.js',audioA1:'data/audio-map-a1.js',audioA2:'data/audio-map-a2.js',audioB1:'data/audio-map-b1.js',audioB2:'data/audio-map-b2.js',audioC1:'data/audio-map-c1.js',audioC2:'data/audio-map-c2.js',extra:'data/extra.js',culture:'data/culture.js',rc:'data/reading-comp.js',
- libA:'data/library-a.js',libX:'data/library-extra.js',slang:'data/slang.js',libB:'data/library-b.js',libC:'data/library-c.js',lib31a:'data/library31-a.js',lib31b:'data/library31-b.js',lib51:'data/library51.js',lib73:'data/library73.js',practice:'data/practice31.js',foundA:'data/found35-a.js',foundB:'data/found35-b.js',foundC:'data/found35-c.js',deepA1:'data/deep-a1.js',deepA2:'data/deep-a2.js',deepB1:'data/deep-b1.js',deepB2:'data/deep-b2.js',deepC1:'data/deep-c1.js',deepC2:'data/deep-c2.js',freedict:'data/free-dict.js',gram75:'data/gram75.js',exam78:'data/exam78.js',tasks84:'data/tasks84.js',hours110:'data/hours110.js',lib110:'data/library110.js',curricula:'data/curricula114.js',conv209:'data/conv209.js',lib403:'data/library403.js',lib405:'data/library405.js',lib418:'data/library418.js',conv418:'data/conv418.js',curr418:'data/curricula418.js',lib419:'data/library419.js',conv419:'data/conv419.js',curr419:'data/curricula419.js',curr444:'data/curricula444.js',curr448:'data/curricula448.js',curr450:'data/curricula450.js',curr451:'data/curricula451.js',rc448:'data/rc448.js',prod448:'data/prod448.js',docs450:'data/docs450.js',level450:'data/level450.js',level451:'data/level451.js',en448:'data/en448.js',en449:'data/en449.js',en450:'data/en450.js',en451fix:'data/en451fix.js',en451:'data/en451.js',en453:'data/en453.js',prea1:'data/prea1.js',cafe:'data/cafe.js',cafeCourses:'data/cafe-courses.js'};
+ libA:'data/library-a.js',libX:'data/library-extra.js',slang:'data/slang.js',libB:'data/library-b.js',libC:'data/library-c.js',lib31a:'data/library31-a.js',lib31b:'data/library31-b.js',lib51:'data/library51.js',lib73:'data/library73.js',practice:'data/practice31.js',foundA:'data/found35-a.js',foundB:'data/found35-b.js',foundC:'data/found35-c.js',deepA1:'data/deep-a1.js',deepA2:'data/deep-a2.js',deepB1:'data/deep-b1.js',deepB2:'data/deep-b2.js',deepC1:'data/deep-c1.js',deepC2:'data/deep-c2.js',freedict:'data/free-dict.js',gram75:'data/gram75.js',exam78:'data/exam78.js',tasks84:'data/tasks84.js',hours110:'data/hours110.js',lib110:'data/library110.js',curricula:'data/curricula114.js',conv209:'data/conv209.js',lib403:'data/library403.js',lib405:'data/library405.js',lib418:'data/library418.js',conv418:'data/conv418.js',curr418:'data/curricula418.js',lib419:'data/library419.js',conv419:'data/conv419.js',conv510:'data/conv510.js',curr419:'data/curricula419.js',curr444:'data/curricula444.js',curr448:'data/curricula448.js',curr450:'data/curricula450.js',curr451:'data/curricula451.js',rc448:'data/rc448.js',prod448:'data/prod448.js',docs450:'data/docs450.js',level450:'data/level450.js',level451:'data/level451.js',en448:'data/en448.js',en449:'data/en449.js',en450:'data/en450.js',en451fix:'data/en451fix.js',en451:'data/en451.js',en453:'data/en453.js',prea1:'data/prea1.js',cafe:'data/cafe.js',cafeCourses:'data/cafe-courses.js'};
 const _lazyDone={},_lazyLoaded={};
 /* Stage 53 load safeguards: every dynamic script gets a 20s timeout and
    one retry; failure resolves false (never hangs, never loops) and the
    caller decides. A failed file is NOT marked done, so a later visit
    to the route can try again. */
-function loadScriptOnce(src){return new Promise(res=>{const sc=document.createElement('script');
+function loadScriptOnce(src,ordered){return new Promise(res=>{const sc=document.createElement('script');
+ if(ordered)sc.async=false; /* download in parallel, execute in order */
  sc.src=src;let done=false;const fin=ok=>{if(done)return;done=true;clearTimeout(t);
   if(!ok)sc.remove();res(ok)};
  const t=setTimeout(()=>fin(false),20000);
  sc.onload=()=>fin(true);sc.onerror=()=>fin(false);document.head.appendChild(sc)})}
-async function loadScriptRetry(src){if(await loadScriptOnce(src))return true;
- await new Promise(r=>setTimeout(r,800));return loadScriptOnce(src)}
+async function loadScriptRetry(src,ordered){if(await loadScriptOnce(src,ordered))return true;
+ await new Promise(r=>setTimeout(r,800));return loadScriptOnce(src,ordered)}
 function loadLazy(name){if(!MF_LAZY[name])return Promise.resolve(false);if(_lazyDone[name])return _lazyDone[name];
  _lazyDone[name]=loadScriptRetry(MF_LAZY[name]+'?v='+MF_BUILD).then(ok=>{if(ok){_lazyLoaded[name]=true;_wordsStale()}else delete _lazyDone[name];return ok});
  return _lazyDone[name]}
@@ -739,8 +740,12 @@ const coreReady=lv=>!!_coreDone[lv];
 function loadScriptFile(src){return loadScriptRetry(src+'?v='+MF_BUILD)}
 function loadCore(lv){if(_coreDone[lv])return Promise.resolve(true);
  if(_coreLoading[lv])return _coreLoading[lv];
- _coreLoading[lv]=(async()=>{for(const f of MF_CORE_FILES[lv]||[]){
-   if(!await loadScriptFile(f)){delete _coreLoading[lv];return false}}
+ /* Build510 speed: the four core files used to download one after
+    another; they now download together and still execute in order. */
+ _coreLoading[lv]=(async()=>{
+  const oks=await Promise.all((MF_CORE_FILES[lv]||[])
+   .map(f=>loadScriptRetry(f+'?v='+MF_BUILD,true)));
+  if(!oks.every(Boolean)){delete _coreLoading[lv];return false}
   applySampleLesson();
   if(window.applyStage2)applyStage2();if(window.applyStage3)applyStage3();if(window.applyStage4)applyStage4();
   (D[lv]?.units||[]).forEach(u=>(u.vocab||[]).forEach(fixGender));
@@ -770,7 +775,7 @@ function warmTools(lvArg){
  const gap=()=>new Promise(r=>setTimeout(r,140));
  _toolsWarm[lv]=(async()=>{
   await warmPronunciation(lv);
-  await loadLazy('conv418');await loadLazy('conv419');await loadLazy('prod448');await loadLazy('level451');await loadLazy('conv209');await gap();
+  await Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('conv510'),loadLazy('prod448'),loadLazy('level451')]);await loadLazy('conv209');await gap();
   return true})().catch(()=>false); /* Stage420: deep/rc/exam78 (~0.4-1.7MB parse) dropped from warming — routes load them on entry; warming them on the homepage made phones heavy */
  return _toolsWarm[lv]}
 function scheduleToolsWarm(){
@@ -1292,6 +1297,9 @@ const _warmFromEvent=e=>{try{
   e.target.closest&&e.target.closest('[data-speak],[data-seq],[data-exaudio]')?.contains(e.relatedTarget)))return;
  if(link){const m=/#\/pronunciation\/(prea1|A1|A2|B1|C1)/.exec(link.getAttribute('href')||'');
   warmPronunciation(m?m[1]:undefined)}
+ const convLink=e.target.closest&&e.target.closest('a[href^="#/conversation"]');
+ if(convLink&&!window.MF209)Promise.all([loadLazy('conv418'),loadLazy('conv419'),
+  loadLazy('conv510'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).catch(()=>{});
  const b=e.target.closest&&e.target.closest('[data-speak],[data-seq],[data-exaudio]');
  if(!b)return;primeSpriteCtx();
  if(b.dataset.exaudio){const r=_exReg.get(+b.dataset.exaudio)||{};warmSpeak(r.t,r.a)}
@@ -1862,7 +1870,7 @@ function viewConversation(id){
   <p class="muted">اختار موقف، اسمع الطرف التاني، ورد باختيار الرد الطبيعي أو اكتبه بنفسك. تدريب موجّه خطوة بخطوة، مش محادثة حرة، والرد المكتوب بيتراجع بمعناه الأساسي.</p>
   ${['A1','A2','B1','B2','C1','C2'].map(lv=>{const items=CONV_SHELL.filter(s=>s[1]===lv);if(!items.length)return'';
   return `<section class="conv-level" aria-label="مستوى ${lv}"><h3 class="conv-level-title"><span>مستوى ${lv}</span></h3><div class="tools bento-grid conv-grid">${items.map(s=>`<a class="tool conv-card" href="#/conversation/${s[0]}"><h4>${s[2]}</h4><p>${s[3]}</p><span class="text-link">ابدأ ←</span></a>`).join('')}</div></section>`}).join('')}`;
- Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).then(ok=>{if(!location.hash.startsWith('#/conversation'))return;
+ Promise.all([loadLazy('conv418'),loadLazy('conv419'),loadLazy('conv510'),loadLazy('prod448'),loadLazy('level451')]).then(()=>loadLazy('conv209')).then(ok=>{if(!location.hash.startsWith('#/conversation'))return;
   if(ok&&window.MF209){MF209.viewConversation(id);const h=main.querySelector('h2.title');if(h&&!main.querySelector('h1')){const n=document.createElement('h1');n.className=h.className;n.innerHTML=h.innerHTML;h.replaceWith(n);main.querySelectorAll('.tool h3').forEach(c=>{const m=document.createElement('h2');m.innerHTML=c.innerHTML;c.replaceWith(m)})}}else main.innerHTML=LOAD_FAIL})}
 /* Stage 84: production challenge (216 tasks) logic lives in lazy
    data/tasks84.js (MF84F), like exam78, to keep app.min in budget. */
@@ -2023,11 +2031,12 @@ function viewLesson(lv,id,stepId){const L=D[lv],u=L?.units.find(x=>x.id===+id);
     the section/menu. A shared #/lesson/LV/N/step-xxx link opens
     that section directly. */
  const lessonHash='#/lesson/'+lv+'/'+u.id;
- let curStep=null;
+ let curStep=null,_menuScroll=0;
  const showStep=(i,push=true,focusIt=false)=>{
   /* a stale/forged mfStep past the section list hid the menu AND
      every section — blank lesson. Out of range means menu. */
   if(i!==null&&(!Number.isInteger(i)||i<0||i>=steps.length))i=null;
+  if(i!==null&&curStep===null)_menuScroll=scrollY;
   curStep=i;
   window._lessonStepBack=i!==null?()=>{
    if(history.state&&history.state.mfDeep){
@@ -2040,7 +2049,8 @@ function viewLesson(lv,id,stepId){const L=D[lv],u=L?.units.find(x=>x.id===+id);
   menuEl.hidden=i!==null;
   sectionEls.forEach((el,k)=>{if(el)el.hidden=k!==i});
   if(push)history.pushState({mfStep:i},'',i===null?lessonHash:lessonHash+'/'+steps[i][2]);
-  window.scrollTo({top:0,behavior:'auto'});
+  /* Build510: back to the lesson menu lands on the exact row spot */
+  window.scrollTo({top:i===null?_menuScroll:0,behavior:'auto'});
   /* Round-34 keyboard: Enter on a row hid the focused button and
      dropped focus to <body> — land on the section heading instead
      (keyboard activation only, detail===0; mouse/touch untouched). */
@@ -3877,7 +3887,44 @@ suivre:{ar:'يتبع / يتابع',present:['je suis','tu suis','il suit','nous 
  futur:['je suivrai','tu suivras','il suivra','nous suivrons','vous suivrez','ils suivront'],imp:'suiv',subj:['suiv','suiv']},
 vivre:{ar:'يعيش',present:['je vis','tu vis','il vit','nous vivons','vous vivez','ils vivent'],
  passe:['j’ai vécu','tu as vécu','il a vécu','nous avons vécu','vous avez vécu','ils ont vécu'],
- futur:['je vivrai','tu vivras','il vivra','nous vivrons','vous vivrez','ils vivront'],imp:'viv',subj:['viv','viv']}};
+ futur:['je vivrai','tu vivras','il vivra','nous vivrons','vous vivrez','ils vivront'],imp:'viv',subj:['viv','viv']},
+/* Build510: twelve more essential verbs (42 total) */
+aimer:{ar:'يحب',present:['j’aime','tu aimes','il aime','nous aimons','vous aimez','ils aiment'],
+ passe:['j’ai aimé','tu as aimé','il a aimé','nous avons aimé','vous avez aimé','ils ont aimé'],
+ futur:['j’aimerai','tu aimeras','il aimera','nous aimerons','vous aimerez','ils aimeront'],imp:'aim',subj:['aim','aim']},
+travailler:{ar:'يشتغل',present:['je travaille','tu travailles','il travaille','nous travaillons','vous travaillez','ils travaillent'],
+ passe:['j’ai travaillé','tu as travaillé','il a travaillé','nous avons travaillé','vous avez travaillé','ils ont travaillé'],
+ futur:['je travaillerai','tu travailleras','il travaillera','nous travaillerons','vous travaillerez','ils travailleront'],imp:'travaill',subj:['travaill','travaill']},
+arriver:{ar:'يوصل',present:['j’arrive','tu arrives','il arrive','nous arrivons','vous arrivez','ils arrivent'],
+ passe:['je suis arrivé','tu es arrivé','il est arrivé','nous sommes arrivés','vous êtes arrivés','ils sont arrivés'],
+ futur:['j’arriverai','tu arriveras','il arrivera','nous arriverons','vous arriverez','ils arriveront'],imp:'arriv',subj:['arriv','arriv']},
+sortir:{ar:'يخرج',present:['je sors','tu sors','il sort','nous sortons','vous sortez','ils sortent'],
+ passe:['je suis sorti','tu es sorti','il est sorti','nous sommes sortis','vous êtes sortis','ils sont sortis'],
+ futur:['je sortirai','tu sortiras','il sortira','nous sortirons','vous sortirez','ils sortiront'],imp:'sort',subj:['sort','sort']},
+répondre:{ar:'يرد',present:['je réponds','tu réponds','il répond','nous répondons','vous répondez','ils répondent'],
+ passe:['j’ai répondu','tu as répondu','il a répondu','nous avons répondu','vous avez répondu','ils ont répondu'],
+ futur:['je répondrai','tu répondras','il répondra','nous répondrons','vous répondrez','ils répondront'],imp:'répond',subj:['répond','répond']},
+recevoir:{ar:'يستلم',present:['je reçois','tu reçois','il reçoit','nous recevons','vous recevez','ils reçoivent'],
+ passe:['j’ai reçu','tu as reçu','il a reçu','nous avons reçu','vous avez reçu','ils ont reçu'],
+ futur:['je recevrai','tu recevras','il recevra','nous recevrons','vous recevrez','ils recevront'],imp:'recev',subj:['reçoiv','recev']},
+courir:{ar:'يجري',present:['je cours','tu cours','il court','nous courons','vous courez','ils courent'],
+ passe:['j’ai couru','tu as couru','il a couru','nous avons couru','vous avez couru','ils ont couru'],
+ futur:['je courrai','tu courras','il courra','nous courrons','vous courrez','ils courront'],imp:'cour',subj:['cour','cour']},
+offrir:{ar:'يقدّم / يهدي',present:['j’offre','tu offres','il offre','nous offrons','vous offrez','ils offrent'],
+ passe:['j’ai offert','tu as offert','il a offert','nous avons offert','vous avez offert','ils ont offert'],
+ futur:['j’offrirai','tu offriras','il offrira','nous offrirons','vous offrirez','ils offriront'],imp:'offr',subj:['offr','offr']},
+rire:{ar:'يضحك',present:['je ris','tu ris','il rit','nous rions','vous riez','ils rient'],
+ passe:['j’ai ri','tu as ri','il a ri','nous avons ri','vous avez ri','ils ont ri'],
+ futur:['je rirai','tu riras','il rira','nous rirons','vous rirez','ils riront'],imp:'ri',subj:['ri','ri']},
+conduire:{ar:'يسوق',present:['je conduis','tu conduis','il conduit','nous conduisons','vous conduisez','ils conduisent'],
+ passe:['j’ai conduit','tu as conduit','il a conduit','nous avons conduit','vous avez conduit','ils ont conduit'],
+ futur:['je conduirai','tu conduiras','il conduira','nous conduirons','vous conduirez','ils conduiront'],imp:'conduis',subj:['conduis','conduis']},
+naître:{ar:'يتولد',present:['je nais','tu nais','il naît','nous naissons','vous naissez','ils naissent'],
+ passe:['je suis né','tu es né','il est né','nous sommes nés','vous êtes nés','ils sont nés'],
+ futur:['je naîtrai','tu naîtras','il naîtra','nous naîtrons','vous naîtrez','ils naîtront'],imp:'naiss',subj:['naiss','naiss']},
+sentir:{ar:'يحس / يشم',present:['je sens','tu sens','il sent','nous sentons','vous sentez','ils sentent'],
+ passe:['j’ai senti','tu as senti','il a senti','nous avons senti','vous avez senti','ils ont senti'],
+ futur:['je sentirai','tu sentiras','il sentira','nous sentirons','vous sentirez','ils sentiront'],imp:'sent',subj:['sent','sent']}};
 /* Stage 81 irregular highlights: what makes each verb special, in Arabic. */
 const VERB_NOTES={
 être:'شاذ بالكامل: suis/es/est/sommes/êtes/sont، والماضي الناقص j’étais، والمنصوب que je sois، والأمر sois !',
@@ -3909,7 +3956,19 @@ acheter:'الـ e بتقلب è: j’achète / nous achetons، والمستقب�
 boire:'ثلاث صيغ للجذر: je bois / nous buvons / ils boivent، واسم المفعول bu.',
 tenir:'je tiens / nous tenons / ils tiennent، والمستقبل je tiendrai — زي venir.',
 suivre:'je suis هنا معناها «أنا أتابع» مش «أنا أكون»! واسم المفعول suivi.',
-vivre:'je vis / nous vivons، واسم المفعول vécu.'};
+vivre:'je vis / nous vivons، واسم المفعول vécu.',
+aimer:'منتظم من مجموعة -er زي parler، واسم المفعول aimé.',
+travailler:'منتظم من مجموعة -er، وخد بالك من ill اللي بتتنطق «ي»: je travaille.',
+arriver:'منتظم من مجموعة -er، وبياخد être في الماضي (je suis arrivé) واسم المفعول بيتفق مع الفاعل.',
+sortir:'je sors / nous sortons، وبياخد être (je suis sorti) زي partir.',
+répondre:'منتظم من مجموعة -re زي vendre، واسم المفعول répondu.',
+recevoir:'je reçois / nous recevons / ils reçoivent، والمستقبل je recevrai، واسم المفعول reçu.',
+courir:'je cours / nous courons، والمستقبل je courrai بـ r مضاعفة، واسم المفعول couru.',
+offrir:'بيتصرف زي -er في المضارع (j’offre) زي ouvrir، واسم المفعول offert، والأمر offre ! من غير s.',
+rire:'je ris / nous rions، واسم المفعول ri القصير.',
+conduire:'je conduis / nous conduisons، واسم المفعول conduit.',
+naître:'je nais / nous naissons، وعلامة ^ في il naît، وبياخد être (je suis né).',
+sentir:'je sens / nous sentons: حرف t بيختفي في المفرد، واسم المفعول senti.'};
 const PRON6=['je','tu','il','nous','vous','ils'];
 const withPron=(stem,end,i)=>{const w=stem+end;
  return i===0&&/^[aeiouyàâéèêëîïôöùûü]/i.test(w)?'j’'+w:PRON6[i]+' '+w};
@@ -3947,7 +4006,7 @@ Object.entries(VERB_BASE).forEach(([v,d])=>{
  let imperatif=null;
  if(v in IMP_OVER)imperatif=IMP_OVER[v];
  else{let tu=d.present[1].replace(/^tu /,'');
-  if(/es$/.test(tu)&&(v.endsWith('er')||v==='ouvrir'))tu=tu.replace(/s$/,'');
+  if(/es$/.test(tu)&&(v.endsWith('er')||v==='ouvrir'||v==='offrir'))tu=tu.replace(/s$/,'');
   imperatif=[tu,d.present[3].replace(/^nous /,''),d.present[4].replace(/^vous /,'')]}
  VERBS[v]={ar:d.ar,aux,pp,parts,present:d.present,passe:withParts('passe',auxOf('present')),
   imparfait,futur:d.futur,conditionnel,subjonctif,imperatif,
@@ -4450,6 +4509,10 @@ const PRON_HOMO={ils:'il',elles:'elle',une:'un',as:'a',es:'est',ai:'est',et:'est
  parait:'parais',plait:'plais',dort:'dors',part:'pars',sort:'sors',
  sent:'sens',ment:'mens',vit:'vis',suit:'suis',fuit:'fuis',rit:'ris',
  amie:'ami',amies:'amis',professeure:'professeur',chere:'cher',
+ /* Build510: more identical-sound swaps (mer/mère, son/sont,
+    dans/dent, quand/quant, verre/vert, père/paire, ton/thon) */
+ mere:'mer',maire:'mer',paire:'pere',sont:'son',thon:'ton',
+ mont:'mon',dent:'dans',quant:'quand',verre:'vers',recoit:'recois',
  fiere:'fier', /* feminine forms that DO sound different (grande, petite, bonne,
     heureuse…) are deliberately NOT equated */};
 const pronCanon=w=>PRON_HOMO[w]||w;
@@ -4991,14 +5054,14 @@ function pronRecognize(btn,out,target,onDone,scorer){stopAudio();cancelSR();
   +(en?'Listening… speak French, then press Stop':'بيسمعك… اتكلم بالفرنساوي وبعدين دوس وقف')
   +'</p><p class="pron-stop-row"><button type="button" class="btn pron-stop-btn" data-pron-stop>'+icon('stop')
   +(en?' Stop now':' وقف دلوقتي')+'</button></p>';
- let done=false,lastInterim='',lastInterimAt=0,timer=null;
+ let done=false,lastInterim='',lastInterimAt=0,timer=null,interimTimer=null;
  const restoreBtn=()=>{btn.disabled=false;btn.classList.remove('is-recording');
   btn.removeAttribute('aria-label');btn.innerHTML=label;btn.onclick=origClick};
- const finish=()=>{if(done)return false;done=true;if(_activeSR===r)_activeSR=null;clearTimeout(timer);
+ const finish=()=>{if(done)return false;done=true;if(_activeSR===r)_activeSR=null;clearTimeout(timer);clearTimeout(interimTimer);
   restoreBtn();return true};
  /* silent cancel: switching sentence/mode/route must not let a stale
     result score (or an abort error paint) over the new screen */
- r._mfCancel=()=>{if(done)return;done=true;if(_activeSR===r)_activeSR=null;clearTimeout(timer);
+ r._mfCancel=()=>{if(done)return;done=true;if(_activeSR===r)_activeSR=null;clearTimeout(timer);clearTimeout(interimTimer);
   restoreBtn();try{r.abort()}catch(e){}};
  r._mfStop=()=>{if(done)return;try{r.abort()}catch(e){}
   if(lastInterim.trim())deliver(lastInterim.trim(),0);
@@ -5016,6 +5079,12 @@ function pronRecognize(btn,out,target,onDone,scorer){stopAudio();cancelSR();
  r.onresult=e=>{let interim='';const finals=[];
   for(const res of e.results){if(res.isFinal)finals.push(res);else interim+=res[0].transcript}
   if(interim&&!finals.length){lastInterim=interim;const now=Date.now();
+   /* Build510 speed: a stable interim that already matches the
+      target ends the wait instead of hanging on recognizer silence */
+   clearTimeout(interimTimer);
+   if(target)interimTimer=setTimeout(()=>{if(!done&&lastInterim.trim()
+     &&pronScore(target,lastInterim.trim()).pct>=92){
+     try{r.abort()}catch(e){}deliver(lastInterim.trim(),0)}},900);
    if(now-lastInterimAt>150){lastInterimAt=now;
     out.innerHTML=`<p class="muted">${en?'Listening':'بيسمعك'}: <span class="fr" lang="fr">${esc(interim)}</span>…</p><p class="pron-stop-row"><button type="button" class="btn pron-stop-btn" data-pron-stop>${icon('stop')}${en?' Stop now':' وقف دلوقتي'}</button></p>`;
     const sb=out.querySelector('[data-pron-stop]');if(sb)sb.onclick=()=>r._mfStop()}return}
@@ -5397,6 +5466,7 @@ function viewPronunciation(modeArg){let sr=null;
    loadAudioMap('common')]);return ok}
   const[coreOk,deepOk]=await Promise.all([loadCore(lv),
    _pronDeepFailed[lv]?Promise.resolve(false):loadLazy('deep'+lv),
+   loadLazy('audio'+lv),
    ['B1','C1','C2'].includes(lv)?loadLazy('level450'):Promise.resolve(true)]);
   merge448();
   if(coreOk&&!deepOk)_pronDeepFailed[lv]=true;
@@ -5465,8 +5535,16 @@ function viewPronunciation(modeArg){let sr=null;
   if(nx&&nx!==cur)warmSpeak(nx.fr,nx.audio);if(pv&&pv!==cur&&pv!==nx)warmSpeak(pv.fr,pv.audio);
   const out=$('#srOut');if(out)out.innerHTML=_lastPronResult.guidedKey===level+'/'+idx+'/'+cur.fr?_lastPronResult.guided:''};
  show();
- if(pronPending)pronLoad(level).then(ok=>{pronList=[];pronListLevel='';
-  if(location.hash.startsWith('#/pronunciation')&&ok)show()});
+ if(pronPending){const lv0=level;
+  /* show the first sentence the moment the core lands; the full
+     set swaps in behind it, keeping the same sentence on screen */
+  loadCore(lv0).then(ok=>{if(ok&&level===lv0&&location.hash.startsWith('#/pronunciation')){
+   pronList=[];pronListLevel='';show()}});
+  pronLoad(level).then(ok=>{if(!ok||level!==lv0)return;
+   const curFr=(pronList[idx]||{}).fr;pronList=[];pronListLevel='';
+   const full=getList();const at=curFr?full.findIndex(x=>x.fr===curFr):-1;
+   if(at>=0)idx=at;
+   if(location.hash.startsWith('#/pronunciation'))show()})}
  if(_lastPronResult.free)$('#freeOut').innerHTML=_lastPronResult.free;
  $$('[data-pron-lv]').forEach(btn=>btn.onclick=async()=>{cancelSr();_lastPronResult.guided='';_lastPronResult.guidedKey='';schedulePronPersist();level=btn.dataset.pronLv;idx=savedIdx(level);pronList=[];pronListLevel='';
   $$('[data-pron-lv]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));stopAudio();
@@ -6971,12 +7049,13 @@ function backFallback(parts){const[page,a,b]=parts;
  return'#/home'}
 function goBack(){if(window._lessonStepBack&&(location.hash||'').startsWith('#/lesson/')){const f=window._lessonStepBack;window._lessonStepBack=null;f();return}
  const cur=navStack[navStack.length-1];
- if(navStack.length>1){navStack.pop();location.hash=navStack[navStack.length-1];return}
+ if(navStack.length>1){navStack.pop();_backRestoreHash=navStack[navStack.length-1];
+  location.hash=_backRestoreHash;return}
  const parts=(cur||'#/home').replace(/^#\//,'').split('/');
  const fb=backFallback(parts);
  if(fb===cur||fb==='#/home'&&(parts[0]==='home'||!parts[0]))return;
  navStack.length=0; /* deep-link entry: replace, don't stack — no back loop */
- location.hash=fb}
+ _backRestoreHash=fb;location.hash=fb}
 const CAFE_LEVELS=['A1','A2','B1','B2','C1','C2'];
 const CAFE_CATS=[["all","الكل","All"],["conv","محادثات ومواقف","Conversations"],["pod","بودكاست","Podcasts"],["story","قصص","Stories"],["phrase","عبارات وشرح","Phrases & lessons"]];
 const cafeVideos=()=>window.MF_CAFE_VIDEOS||[]; /* Stage429: data/cafe.js, lazy */
@@ -7019,6 +7098,31 @@ addEventListener('mf:profile-loaded',()=>{
    &&!_userEngaged&&!_userTouched&&typeof router==='function'){
   _preserveScroll=scrollY;router()}});
 let _userTouched=false,_userEngaged=false,_preserveScroll=null,_authWait={hash:'',n:0},_pendingBuild=0;
+/* Build510 owner order: going back must land on the exact spot he
+   left (bottom of the homepage stays bottom), never the top again.
+   Scroll is remembered per route; a back navigation (in-app back
+   button, browser back/forward, or a link to the previous page)
+   restores it after the page renders, and re-applies it while lazy
+   content grows the page — unless he starts scrolling himself. */
+try{history.scrollRestoration='manual'}catch(e){}
+const _scrollByHash=new Map();let _routeHash='',_backRestoreHash='',_popNavAt=0,_restorePending=null;
+addEventListener('popstate',()=>{_popNavAt=Date.now()});
+const _cancelRestore=()=>{_restorePending=null};
+addEventListener('wheel',_cancelRestore,{passive:true});
+addEventListener('touchmove',_cancelRestore,{passive:true});
+addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))_cancelRestore()});
+let _scrollSaveRaf=0;
+addEventListener('scroll',()=>{if(_scrollSaveRaf)return;
+ _scrollSaveRaf=requestAnimationFrame(()=>{_scrollSaveRaf=0;
+  if(_routeHash&&!_restorePending)_scrollByHash.set(_routeHash,scrollY)})},{passive:true});
+function applyRestoreScroll(hash,y){
+ _restorePending={hash,y};
+ const put=()=>{if(_restorePending&&_restorePending.hash===hash
+   &&(location.hash===hash||hash==='#/home'&&!location.hash))
+   window.scrollTo({top:y,behavior:'auto'})};
+ put();requestAnimationFrame(put);
+ [60,250,700].forEach(ms=>setTimeout(put,ms));
+ setTimeout(()=>{if(_restorePending&&_restorePending.hash===hash)_restorePending=null},900)}
 document.addEventListener('click',e=>{if(e.target.closest('.opt,.ex-check,.lesson-row,[data-finish-step],[data-lesson-menu],#startP,.pron-mic,#freeTextBtn,[data-pron-mode],[data-pron-lv],#pronNext,#pronPrev,#lpNext,#lpPrev,#deepVocabMore,#listenAll,#listenSlow,.dict-check,#t84Done,#retryEx'))_userEngaged=true});
 document.addEventListener('input',e=>{if(e.target.closest('main input,main textarea'))_userEngaged=true});
 document.addEventListener('pointerdown',()=>{_userTouched=true},{passive:true});
@@ -7053,9 +7157,19 @@ function router(){
     stack tracks lessons at menu level; sections use history. */
  const curHash=parts[0]==='lesson'&&parts[1]&&parts[2]?'#/lesson/'+parts[1]+'/'+parts[2]
   :location.hash&&location.hash.startsWith('#/')?location.hash:'#/home';
+ const _sameRoute=_routeHash===curHash;
+ if(_routeHash&&!_sameRoute&&!_restorePending)_scrollByHash.set(_routeHash,scrollY);
+ let _isBack=_backRestoreHash===curHash||Date.now()-_popNavAt<600;
+ _backRestoreHash='';
  if(navStack[navStack.length-1]!==curHash){
-  if(navStack.length>1&&navStack[navStack.length-2]===curHash)navStack.pop();
+  if(navStack.length>1&&navStack[navStack.length-2]===curHash){navStack.pop();_isBack=true}
   else{navStack.push(curHash);if(navStack.length>60)navStack.splice(0,navStack.length-60)}}
+ const _targetScroll=_preserveScroll!==null&&_preserveScroll!==undefined?_preserveScroll
+  :_restorePending&&_restorePending.hash===curHash?_restorePending.y
+  :_sameRoute?null
+  :_isBack&&_scrollByHash.has(curHash)?_scrollByHash.get(curHash):0;
+ if(_targetScroll>0)_restorePending={hash:curHash,y:_targetScroll};
+ _routeHash=curHash;
  const backBar=$('#backBar');if(backBar)backBar.hidden=(parts[0]==='home'||!parts[0]);renderBreadcrumbs(parts);
  const isHome=(parts[0]==='home'||!parts[0]);
  const foot=$('#siteFooter');if(foot)foot.hidden=!isHome;
@@ -7065,7 +7179,7 @@ function router(){
  document.documentElement.dataset.route=isHome?'home':'inner';
  document.body.classList.toggle('inner-page',!isHome);
  document.querySelectorAll('.nav a').forEach(a=>{const on=a.getAttribute('href')==='#/'+parts[0];if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
- const[page,a,b]=parts;window.scrollTo({top:_preserveScroll||0});_preserveScroll=null;
+ const[page,a,b]=parts;_preserveScroll=null;
  if(['profile','u','developer'].includes(page)&&!window.MF_AUTH){const hash=location.hash;
   /* Round-24: auth script unreachable (offline before it was ever
      cached) looped this skeleton forever — cap the wait and say so. */
@@ -7180,6 +7294,9 @@ function router(){
    main.animate([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
     {duration:200,easing:'cubic-bezier(.32,.72,0,1)'})}
  scheduleWarmVisibleAudio();
+ if(_targetScroll!==null&&_targetScroll!==undefined){
+  if(_targetScroll>0)applyRestoreScroll(curHash,_targetScroll);
+  else{_restorePending=null;window.scrollTo({top:0,behavior:'auto'})}}
  main.focus({preventScroll:true})}
 const backBtnEl=$('#backBtn');if(backBtnEl)backBtnEl.onclick=goBack;
 /* Stage 241: top colored scroll progress bar removed entirely (user order);
@@ -8174,7 +8291,7 @@ function viewHome(){const done=Object.keys(state.done).length;
   <div class="tools bento-grid tools-home">
    ${[      ['#/pronunciation','pron','تصحيح النطق','نتيجتك بالنسبة المئوية، كلمة كلمة.','mic'],
       ['#/exams','exams','امتحانات الأقسام','امتحان لكل مهارة في كل مستوى.','grad'],
-      ['#/conjugation','conj','التصريف','30 فعلًا في 11 زمنًا بصوت مولّد.','repeat'],
+      ['#/conjugation','conj','التصريف','42 فعلًا في 11 زمنًا بصوت مولّد.','repeat'],
       ['#/conversation','conv','تدريب المحادثة','مواقف حقيقية خطوة بخطوة.','message']]
      .map(t=>`<article class="tool tool-feature tool-${t[1]}"><span class="tool-icon">${icon(t[4])}</span><h3>${t[2]}</h3><p>${t[3]}</p><a class="tool-enter" href="${t[0]}" aria-label="دخول ${t[2]}">دخول</a></article>`).join('')}
   </div></section>

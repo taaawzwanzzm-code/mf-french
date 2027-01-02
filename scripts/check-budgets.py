@@ -151,7 +151,7 @@ CORE = ["index.html", "css/style.min.css", "js/app.min.js",
         "data/meta.js", "assets/logo-mf-book-xs.png",
         "assets/photos/welcome-eiffel-mobile500.webp",
         "app-manifest.webmanifest"]
-CORE_CAP = 730 * KB  # stage374 story-cover card CSS (+2KB precache); stage370 preview above; stage369 app.min growth above (+4KB); stage367 exam-mode submit UI (+1KB); stage366 game motion growth above
+CORE_CAP = 738 * KB  # build510: +8KB precache for 12 more conjugation verbs (42 total) + scroll restoration; gzip growth ~2KB; stage374 story-cover card CSS (+2KB precache); stage370 preview above; stage369 app.min growth above (+4KB); stage367 exam-mode submit UI (+1KB); stage366 game motion growth above
 # No single on-demand data file may exceed this, except the two named
 # lazy giants below (both load on demand only, never on first paint).
 DATA_CAP = 1900 * KB
