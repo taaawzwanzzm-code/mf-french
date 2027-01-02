@@ -2229,8 +2229,8 @@ html[lang=en] .tool-cta-arrow{transform:scaleX(-1)}
 .pron-card{background:linear-gradient(color-mix(in srgb,#2f6fed 6%,var(--surface)),var(--surface) 46%)}
 .pron-sentence{background:var(--surface);border:1px solid var(--line)}.pron-nav .btn,.pron-main-action .btn{min-height:50px;border-radius:15px}
 .exam-grid,.conv-grid{gap:1rem}.exam-card,.conv-card{display:flex;flex-direction:column;min-height:218px;padding:1.1rem;border-radius:22px;border:1px solid var(--line);box-shadow:0 14px 30px #05123017}
-.conv-card{height:54px;border-radius:17px;margin:0 0 .8rem}.exam-card h3,.conv-card h3{font-size:1.16rem;margin:0 0 .35rem}.exam-card p,.conv-card p{flex:1;line-height:1.75}
-.exam-card .text-link,.conv-card .text-link{align-self:stretch;justify-content:center;min-height:48px;border-radius:14px;background:#071a42;color:#fff;font-weight:900}.conv-card .text-link{background:#4c1d95}
+.conv-card{height:auto;border-radius:17px;margin:0 0 .8rem}.exam-card h3,.conv-card h3{font-size:1.16rem;margin:0 0 .35rem}.exam-card p,.conv-card p{flex:1;line-height:1.75}
+.exam-card .text-link,.conv-card .text-link{align-self:stretch;justify-content:center;min-height:48px;border-radius:14px;background:#071a42;color:#fff;font-weight:900}.conv-card .text-link{background:#173a8f}
 .conj-main{padding:1.15rem;border-radius:14px}
 .conv-stage{min-height:52px;border-radius:15px;text-align:start}
 @media(max-width:640px){.tool-page-title{padding:.85rem;border-radius:17px}.pron-card,.conj-main,.conj-practice,.conv-stage{padding:.95rem;border-radius:20px}.exam-card,.conv-card{min-height:202px;padding:.95rem;border-radius:19px}}
@@ -2796,3 +2796,15 @@ html[lang=en] .phero-shade{transform:scaleX(-1)}
 .lib-home .enter-btn{background:#9a5b2e!important}.lib-home .enter-btn:hover{background:#844d25!important}
 
 .lc-icon .icon,.tool-feature .icon{width:30px;height:auto}.big-title svg.section-icon{flex:none;width:44px;height:44px;padding:9px;color:#fff;background:#1c4da1!important;border-radius:12px}
+
+/* Build508 owner order: conversation cards show all their text;
+   conversation/conjugation/exams tidy, warm tinted surfaces with clear
+   borders (not white-on-white), calm solid colours, no purple. */
+.conv-card,.exam-card,.conj-main,.conv-stage,.exercise{height:auto;background:#fbf6ea!important;border:1px solid #d9c69c!important}
+.conv-card .text-link{margin-top:auto;background:#173a8f}
+.conv-stage .bubble{background:#eef2f8;border-color:#c3d0e4}
+.conv-opt,.opt{background:#f3eee0;border-color:#cbbd9c}
+.verb-switch button{background:#f6f0e1;border-color:#d9c69c}
+.verb-switch button[aria-pressed="true"]{background:#102a52;color:#fff}
+.conj-main select{background:#fffdf6;border:1px solid #cbbd9c}
+.tool-page-title{background:#102a52}
